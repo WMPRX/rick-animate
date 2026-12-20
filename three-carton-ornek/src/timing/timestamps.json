@@ -1,0 +1,387 @@
+[
+ {
+  "line": "L1",
+  "word": "Üç",
+  "occurrence": 1,
+  "start": 0.15,
+  "end": 0.385
+ },
+ {
+  "line": "L1",
+  "word": "dev,",
+  "occurrence": 1,
+  "start": 0.435,
+  "end": 0.729
+ },
+ {
+  "line": "L1",
+  "word": "koca",
+  "occurrence": 1,
+  "start": 0.779,
+  "end": 1.132
+ },
+ {
+  "line": "L1",
+  "word": "taşa",
+  "occurrence": 1,
+  "start": 1.182,
+  "end": 1.535
+ },
+ {
+  "line": "L1",
+  "word": "omuz",
+  "occurrence": 1,
+  "start": 1.585,
+  "end": 1.938
+ },
+ {
+  "line": "L1",
+  "word": "verdi.",
+  "occurrence": 1,
+  "start": 1.988,
+  "end": 2.4
+ },
+ {
+  "line": "L2",
+  "word": "Taş",
+  "occurrence": 1,
+  "start": 2.6,
+  "end": 2.878
+ },
+ {
+  "line": "L2",
+  "word": "bir",
+  "occurrence": 1,
+  "start": 2.928,
+  "end": 3.206
+ },
+ {
+  "line": "L2",
+  "word": "milim",
+  "occurrence": 1,
+  "start": 3.256,
+  "end": 3.644
+ },
+ {
+  "line": "L2",
+  "word": "bile",
+  "occurrence": 1,
+  "start": 3.694,
+  "end": 4.028
+ },
+ {
+  "line": "L2",
+  "word": "kıpırdamadı.",
+  "occurrence": 1,
+  "start": 4.078,
+  "end": 4.8
+ },
+ {
+  "line": "L3",
+  "word": "Halat",
+  "occurrence": 1,
+  "start": 5.1,
+  "end": 5.657
+ },
+ {
+  "line": "L3",
+  "word": "gerildi…",
+  "occurrence": 1,
+  "start": 5.707,
+  "end": 6.424
+ },
+ {
+  "line": "L3",
+  "word": "ve",
+  "occurrence": 1,
+  "start": 6.474,
+  "end": 6.793
+ },
+ {
+  "line": "L3",
+  "word": "koptu!",
+  "occurrence": 1,
+  "start": 6.843,
+  "end": 7.4
+ },
+ {
+  "line": "L4",
+  "word": "Sonra",
+  "occurrence": 1,
+  "start": 7.9,
+  "end": 8.261
+ },
+ {
+  "line": "L4",
+  "word": "küçük",
+  "occurrence": 1,
+  "start": 8.311,
+  "end": 8.671
+ },
+ {
+  "line": "L4",
+  "word": "çırak",
+  "occurrence": 1,
+  "start": 8.721,
+  "end": 9.082
+ },
+ {
+  "line": "L4",
+  "word": "öne",
+  "occurrence": 1,
+  "start": 9.132,
+  "end": 9.389
+ },
+ {
+  "line": "L4",
+  "word": "çıktı.",
+  "occurrence": 1,
+  "start": 9.439,
+  "end": 9.8
+ },
+ {
+  "line": "L5",
+  "word": "Elinde",
+  "occurrence": 1,
+  "start": 10,
+  "end": 10.388
+ },
+ {
+  "line": "L5",
+  "word": "uzun",
+  "occurrence": 1,
+  "start": 10.438,
+  "end": 10.729
+ },
+ {
+  "line": "L5",
+  "word": "bir",
+  "occurrence": 1,
+  "start": 10.779,
+  "end": 11.021
+ },
+ {
+  "line": "L5",
+  "word": "kalas",
+  "occurrence": 1,
+  "start": 11.071,
+  "end": 11.411
+ },
+ {
+  "line": "L5",
+  "word": "vardı.",
+  "occurrence": 1,
+  "start": 11.461,
+  "end": 11.8
+ },
+ {
+  "line": "L6",
+  "word": "Kalası",
+  "occurrence": 1,
+  "start": 12,
+  "end": 12.41
+ },
+ {
+  "line": "L6",
+  "word": "bir",
+  "occurrence": 1,
+  "start": 12.46,
+  "end": 12.717
+ },
+ {
+  "line": "L6",
+  "word": "fıçının",
+  "occurrence": 1,
+  "start": 12.767,
+  "end": 13.228
+ },
+ {
+  "line": "L6",
+  "word": "üstüne",
+  "occurrence": 1,
+  "start": 13.278,
+  "end": 13.688
+ },
+ {
+  "line": "L6",
+  "word": "yatırdı.",
+  "occurrence": 1,
+  "start": 13.738,
+  "end": 14.2
+ },
+ {
+  "line": "L7",
+  "word": "Zıpladı…",
+  "occurrence": 1,
+  "start": 14.5,
+  "end": 15.25
+ },
+ {
+  "line": "L7",
+  "word": "ucuna",
+  "occurrence": 1,
+  "start": 15.3,
+  "end": 15.883
+ },
+ {
+  "line": "L7",
+  "word": "asıldı…",
+  "occurrence": 1,
+  "start": 15.933,
+  "end": 16.6
+ },
+ {
+  "line": "L8",
+  "word": "…ve",
+  "occurrence": 1,
+  "start": 16.8,
+  "end": 17.067
+ },
+ {
+  "line": "L8",
+  "word": "dev",
+  "occurrence": 1,
+  "start": 17.117,
+  "end": 17.45
+ },
+ {
+  "line": "L8",
+  "word": "taş",
+  "occurrence": 1,
+  "start": 17.5,
+  "end": 17.833
+ },
+ {
+  "line": "L8",
+  "word": "yerden",
+  "occurrence": 1,
+  "start": 17.883,
+  "end": 18.417
+ },
+ {
+  "line": "L8",
+  "word": "kalktı!",
+  "occurrence": 1,
+  "start": 18.467,
+  "end": 19
+ },
+ {
+  "line": "L9",
+  "word": "Devlerin",
+  "occurrence": 1,
+  "start": 19.3,
+  "end": 19.972
+ },
+ {
+  "line": "L9",
+  "word": "ağzı",
+  "occurrence": 1,
+  "start": 20.022,
+  "end": 20.426
+ },
+ {
+  "line": "L9",
+  "word": "açık",
+  "occurrence": 1,
+  "start": 20.476,
+  "end": 20.879
+ },
+ {
+  "line": "L9",
+  "word": "kaldı.",
+  "occurrence": 1,
+  "start": 20.929,
+  "end": 21.4
+ },
+ {
+  "line": "L10",
+  "word": "Sır",
+  "occurrence": 1,
+  "start": 21.7,
+  "end": 22.101
+ },
+ {
+  "line": "L10",
+  "word": "kaldıraçta:",
+  "occurrence": 1,
+  "start": 22.151,
+  "end": 23.114
+ },
+ {
+  "line": "L10",
+  "word": "uzun",
+  "occurrence": 1,
+  "start": 23.164,
+  "end": 23.645
+ },
+ {
+  "line": "L10",
+  "word": "kol,",
+  "occurrence": 1,
+  "start": 23.695,
+  "end": 24.097
+ },
+ {
+  "line": "L10",
+  "word": "küçük",
+  "occurrence": 1,
+  "start": 24.147,
+  "end": 24.708
+ },
+ {
+  "line": "L10",
+  "word": "kuvvet.",
+  "occurrence": 1,
+  "start": 24.758,
+  "end": 25.4
+ },
+ {
+  "line": "L11",
+  "word": "Bana",
+  "occurrence": 1,
+  "start": 25.8,
+  "end": 26.168
+ },
+ {
+  "line": "L11",
+  "word": "bir",
+  "occurrence": 1,
+  "start": 26.218,
+  "end": 26.525
+ },
+ {
+  "line": "L11",
+  "word": "dayanak",
+  "occurrence": 1,
+  "start": 26.575,
+  "end": 27.128
+ },
+ {
+  "line": "L11",
+  "word": "verin,",
+  "occurrence": 1,
+  "start": 27.178,
+  "end": 27.608
+ },
+ {
+  "line": "L11",
+  "word": "dünyayı",
+  "occurrence": 1,
+  "start": 27.658,
+  "end": 28.211
+ },
+ {
+  "line": "L11",
+  "word": "yerinden",
+  "occurrence": 1,
+  "start": 28.261,
+  "end": 28.875
+ },
+ {
+  "line": "L11",
+  "word": "oynatayım.",
+  "occurrence": 1,
+  "start": 28.925,
+  "end": 29.6
+ }
+]
