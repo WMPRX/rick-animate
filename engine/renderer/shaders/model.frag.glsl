@@ -82,6 +82,7 @@ float shadow(sampler2DShadow s,vec4 u,float spread,float bias){
     return texture(s,p);
 }
 void main(){
+    bool painted=k>=80&&inkLines>0.;                 // stories that light their own materials
     gQ=Q;gV=seedValue;
     slot=(k>=4&&k<=7||k>=17&&k<20)?9*int(seedValue):0;
     v=(k>=4&&k<=7||k==18||k==19)?palette[slot].x:seedValue;
@@ -212,7 +213,7 @@ void main(){
         float a=texture(field,st).r;
         float grit=texture(field,st*4.8).b-.5;
         float sh=1.;
-        if(k>=80)sh=min(shadow(shade,solar*vec4(P+n*.035,1.),.00041,.0011),shadow(actor,localSun*vec4(P,1.),.00156,.00182));
+        if(painted)sh=min(shadow(shade,solar*vec4(P+n*.035,1.),.00041,.0011),shadow(actor,localSun*vec4(P,1.),.00156,.00182));
         else if(k!=21&&k!=43){
             sh=shadow(shade,solar*vec4(P,1.),.00041,.00063);
             if(k==20||k==40||k==41||k==44||k==24)
@@ -345,7 +346,7 @@ void main(){
     }
     float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
     if(k==21)fog=.42+.36*smoothstep(90.,275.,dist);
-    if(k>=20&&k!=20&&k!=24&&k!=43&&k<80){
+    if(k>=20&&k!=20&&k!=24&&k!=43&&!painted){
         col*=mix(vec3(1.),mix(vec3(.76,.727,.911),vec3(1.16,.914,.724),smoothstep(-.17,.48,nl)),dawn);
         col+=.046*(texture(field,(P.xy+P.zy*.62)*.084).r-.5);
     }
@@ -374,7 +375,7 @@ void main(){
         col+=snowShade*vec3(-.044,-.026,.065)*dawn;
     }
     col=mix(col,mist.rgb*(.92+.16*noise(P.xz*.021+P.y*.03+tm*.006)),sat(mist.a*(1.-exp(-.05*max(0.,dist-2.)))));
-    if((k>=90||k==20||k==40||k==31||k==44||k==68)&&n.y>.56&&dist<140.){
+    if((painted&&k>=90||k==20||k==40||k==31||k==44||k==68)&&n.y>.56&&dist<140.){
         float occlusion=0.;
         for(int i=0;i<count;i++){
             vec3 a=pads[2*i],d=pads[2*i+1]-a;

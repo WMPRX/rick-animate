@@ -12,7 +12,7 @@ from ..camera import project
 from ..characters import _material, _palette, _skull
 from ..core import Mesh, V, ease, unit
 from ..context import create_context
-from ..export import _font, caption, caption_groups
+from ..export import _font, caption, caption_groups, draw_text
 from ..lighting import SUNS, sunlight
 
 cv.setNumThreads(3)
@@ -56,7 +56,7 @@ def _textures(ctx, signs):
         draw = ImageDraw.Draw(im)
         if font.getlength(text) > im.width:
             font = _font(max(1, int(size * im.width / font.getlength(text))))
-        draw.text(pos, text, font=font, fill=255, anchor="mm")
+        draw_text(draw, pos, text, font, 255, anchor="mm")
 
     a = Image.new("L", (2048, 180))
     draw(a, (1024, 84), title, 144)

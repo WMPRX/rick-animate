@@ -42,7 +42,10 @@ def grain(w, h, base, amp=14, seed=1, soft=9):
 
 
 def text(d, xy, s, size, fill, serif=True, anchor="mm", **k):
-    d.text(xy, s, font=font(size, serif), fill=fill, anchor=anchor, **k)
+    if serif:
+        return d.text(xy, s, font=font(size, serif), fill=fill, anchor=anchor, **k)
+    from engine.export import draw_text
+    draw_text(d, xy, s, font(size), fill, k.get("stroke_width", 0), k.get("stroke_fill"), anchor)
 
 
 ROT = -.20
