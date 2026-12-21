@@ -3,7 +3,11 @@ uniform mat4 vp,solar,localSun;
 uniform mat3 basis;
 uniform vec3 eye;
 uniform float lens,tm,sec,storm,dawn,flash,wide;
-uniform sampler2D signs;
+uniform sampler2D signs,art;
+uniform vec4 mist,grade;
+uniform float inkLines;
+vec3 gQ=vec3(0.);
+float gV=0.,gS=1.;
 uniform sampler2D field,letters;
 uniform sampler2DShadow shade,actor;
 uniform vec3 light,burst;
@@ -32,7 +36,8 @@ vec3 sky(vec3 d){
     float l=length(d-sun);
     col=mix(col,mix(vec3(1.09,.575,.328),vec3(.375,.32,.697),smoothstep(.08,.58,h)),dawn*.81);
     col=mix(col,vec3(.049,.098,.254)+.185*a,storm);
-    return col+(1.-storm)*gold*(.18*exp(-l*2.7)+.96*exp(-l*10.)+1.4*(1.-smoothstep(.059,.061,l)));
+    col=mix(col,mist.rgb*(.86+.28*a),min(1.,mist.a*1.3)*(1.-.72*smoothstep(-.02,.62,h)));
+    return col+(1.-storm)*(1.-.75*min(1.,mist.a))*gold*(.18*exp(-l*2.7)+.96*exp(-l*10.)+1.4*(1.-smoothstep(.059,.061,l)));
 }
 
 #scene

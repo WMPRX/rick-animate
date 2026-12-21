@@ -107,7 +107,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         )
 
         def program(vert, frag):
-            return ctx.program(vertex_shader=src + vert, fragment_shader=src + frag)
+            pixel = src.replace("#version 330", "#version 330\n#define FRAGMENT", 1)
+            return ctx.program(vertex_shader=src + vert, fragment_shader=pixel + frag)
 
         self.model = program(_code("model.vert"), _code("model.frag").replace("#costume", _code("costume.glsl")))
         self.post = program(quad, _code("finish.frag"))
@@ -118,11 +119,15 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.drops = ctx.buffer(reserve=490000, dynamic=True)
         self.spray = ctx.vertex_array(self.snow, [(self.drops, "3f 4f /i", "center", "settings")])
         self.letters, self.field, self.signs = _textures(ctx, scene.signs)
+        self.art = None
+        if scene.art is not None:
+            self.art = _load_texture(ctx, np.asarray(scene.art)[::-1])
+            self.art.anisotropy = 8.0
         self.signs.use(6)
         self.letters.use(1)
         self.field.use(2)
         depth = program(
-            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==40.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
+            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==40.||kind>=200.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
             "void main(){}",
         )
         self.depth = depth
@@ -153,7 +158,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.current = None
         for p in (self.model, self.sky, self.post, self.snow):
             _set_uniform(
-                p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, texel=(1 / size[0], 1 / size[1])
+                p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, art=7, texel=(1 / size[0], 1 / size[1])
             )
 
     def _select(self, shot):
@@ -220,6 +225,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.letters.use(1)
         self.field.use(2)
         self.sun.use(3)
+        if self.art:
+            self.art.use(7)
         self.sh.use(4)
 
         _set_uniform(self.model, **args)

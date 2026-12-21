@@ -105,6 +105,138 @@ vec3 clothes(float who){
 }
 
 
+// --- Victorian cast: solid ink eyes, heavy brows, lid lines. Styles coat, apron and gown.
+vec3 sohoFace(vec2 p,vec3 c){
+    vec3 I=palette[slot+7],L=palette[slot+8];
+    float side=sign(p.x);
+    float fr=fract(palette[slot].y);
+    vec2 gz=fr>.05?vec2(floor(fr*10.)-5.,floor(mod(fr*100.,10.))-5.)*vec2(.0105,.0095):vec2(0.);
+    vec2 q=vec2(abs(p.x),p.y);
+    vec2 e=q-vec2(.150,-.012);
+    vec2 g=vec2(gz.x*side,gz.y);
+    bool big=mood==2||mood==8;
+    // brows
+    float by=.128,sl=.0,cv=1.1;
+    if(mood==1){by=.142;sl=-.04;}
+    if(mood==2){by=.178;sl=-.10;}
+    if(mood==3){by=.128;sl=-.16;}
+    if(mood==4){by=.096;sl=.42;cv=.2;}
+    if(mood==6||mood==10){by=.128;sl=-.46;cv=.1;}
+    if(mood==7){by=side>0.?.158:.098;sl=side>0.?-.08:.22;}
+    if(mood==8){by=.192;sl=-.34;}
+    if(mood==11){by=.092;sl=.34;cv=.1;}
+    float yb=e.y-by-sl*e.x+cv*sq(e.x);
+    float th=.024*(1.-3.6*sq(e.x/.17));
+    if(abs(e.x)<.085&&abs(yb)<th)c=I;
+    // eyes
+    if(mood==3||mood==5){
+        float s3=mood==3?-1.:1.;
+        if(abs(e.y+.004+s3*(4.2*sq(e.x)-.016))<.0125&&abs(e.x)<.068)c=I;
+    }else if(mood==11){
+        if(abs(abs(e.y+.004)-.52*(e.x+.052))<.013&&abs(e.x)<.058)c=I;
+    }else if(big){
+        float r=length(e*vec2(1.,.94)),R=mood==8?.104:.088;
+        if(r<R)c=I;
+        if(r<R-.0165)c=vec3(1.);
+        if(length(e-g*1.25)<(mood==8?.021:.032))c=I;
+    }else{
+        vec2 u=(e-g)*vec2(1.,.80);
+        float lid=mood==4?.012-.30*e.x*1.:mood==7?.010:mood==10?.004:.047;
+        if(mood==4)lid=.020+.34*e.x;
+        if(length(u)<.0415&&e.y-g.y*.3<lid)c=I;
+        if(length(u-vec2(-.012*side,.014))<.0105&&e.y<lid-.008)c=vec3(1.);
+        if(mood!=1&&abs(e.y-g.y*.3-lid)<.0095&&abs(e.x)<.071)c=I;
+        if(mood==10&&abs(e.y+.056-2.2*sq(e.x))<.006&&abs(e.x)<.052)c=mix(c,I,.6);
+    }
+    // nose hint
+    if(abs(p.x-.012-.10*(p.y+.075))<.0075&&abs(p.y+.082)<.026)c=mix(c,I,.75);
+    // mouth
+    vec2 u=p+vec2(0.,.205);
+    if(mood==3){
+        float top=u.y-.052-.5*sq(u.x);
+        float low=length(u*vec2(.86,1.)-vec2(0.,.03));
+        if(top<0.&&low<.128)c=L;
+        if(top<-.014&&low<.112){c=vec3(.42,.06,.12);if(length(u+vec2(0.,.078))<.060)c=vec3(.95,.40,.44);if(top>-.042)c=vec3(1.);}
+    }else if(mood==2){
+        float r=length((u+vec2(0.,.016))*vec2(1.12,1.));
+        if(r<.052)c=L; if(r<.037)c=vec3(.42,.06,.12);
+    }else if(mood==8){
+        float r=length((u+vec2(0.,.040))*vec2(1.,.80));
+        if(r<.086)c=L; if(r<.070){c=vec3(.36,.05,.11);if(u.y<-.078)c=vec3(.93,.38,.43);}
+    }else if(mood==9){
+        float o=.012+.040*abs(sin(sec*13.)*sin(sec*7.7+1.));
+        float r=length(u*vec2(.052/.074,.052/o));
+        if(r<.052)c=L; if(r<.034&&o>.026)c=vec3(.42,.06,.12);
+    }else if(mood==1||mood==5){
+        if(abs(u.y+.020-4.*sq(u.x))<.0105&&abs(u.x)<.092)c=L;
+    }else if(mood==7){
+        if(abs(u.y+.004-.32*u.x-2.*sq(u.x))<.0105&&u.x>-.06&&u.x<.096)c=L;
+    }else if(mood==6){
+        if(abs(u.y-.006+4.6*sq(u.x))<.0105&&abs(u.x)<.074)c=L;
+    }else if(mood==10||mood==11){
+        if(abs(u.y+.004-.013*sin(u.x*62.))<.0105&&abs(u.x)<.084)c=L;
+    }else if(abs(u.y+.004*cos(u.x*30.))<.0105&&abs(u.x)<(mood==4?.056:.047))c=L;
+    // sweat and sickness
+    if(mood==8||mood==10){
+        for(int i=0;i<3;i++){
+            float f=float(i),ph=fract(sec*.55+f*.37);
+            vec2 d=p-vec2(i==1?-.315:.27+.05*f,.23-.09*f-.12*ph);
+            float r=length(d*vec2(1.,.72))+.30*d.y;
+            if(r<.031)c=ink; if(r<.021)c=vec3(.55,.86,1.02);
+        }
+    }
+    return c;
+}
+vec3 sohoClothes(float who){
+    vec3 base=palette[slot+2],trim=palette[slot+3],tie=palette[slot+6];
+    if(k==6){
+        float str=sin(atan(Q.x,Q.z)*17.+7.*Q.y);
+        return palette[slot+4]*(1.+.22*smoothstep(.72,.96,str))+vec3(.05,.04,.06)*smoothstep(.72,.96,str);
+    }
+    if(k==7)return Q.z>8.?trim:base;
+    vec3 c=base;
+    float ax=abs(Q.x),front=step(0.,Q.z);
+    if(who==17.){
+        float open=.055+.30*sat(Q.y-.36);
+        if(front>0.){
+            if(ax<open&&Q.y>.30){
+                c=trim;                                  // waistcoat
+                if(ax<.23*(Q.y-.64)/.4)c=vec3(1.,.985,.94);
+                if(ax<.009&&Q.y<.66)c*=.45;
+                if(length(vec2(Q.x,mod(Q.y,.105)-.052))<.017&&Q.y<.66)c=gold;
+            }
+            float lap=ax-open;
+            if(lap>-.012&&lap<.010&&Q.y>.28)c=ink;
+            if(lap>=.010&&lap<.085*sat((Q.y-.30)*4.)){c=base*.74;}
+            if(abs(lap-.085*sat((Q.y-.30)*4.))<.006&&Q.y>.33)c=ink;
+            if(ax<.008&&Q.y<.30)c=ink;
+            if(length(vec2(ax-.10,mod(Q.y+.02,.16)-.08))<.020&&Q.y<.27&&Q.y>-.1)c=gold;
+            if(abs(Q.y-.22-.2*(ax-.24))<.010&&ax>.17&&ax<.31)c=ink;
+            vec2 b=vec2(ax,Q.y-.955);                    // bow tie
+            if(b.x<.125&&abs(b.y)<.020+.34*b.x)c=ink;
+            if(b.x<.112&&abs(b.y)<.008+.32*b.x)c=tie;
+            if(length(b)<.031)c=tie*.7;
+        }
+        if(front<1.&&ax<.007&&Q.y<.45)c=ink;
+    }else if(who==18.){
+        if(Q.y>.10&&Q.y<.84&&ax<.245&&front>0.)c=trim;    // leather apron
+        if(front>0.&&abs(max(ax/.245,abs(Q.y-.47)/.37)-1.)<.035)c=ink;
+        if(front>0.&&Q.y>.80&&abs(ax-.17)<.026)c=trim*.8;
+        if(abs(Q.y-.36)<.022)c=trim*.55;
+        if(front>0.&&abs(Q.y-.24)<.008&&ax<.15)c=ink;
+        if(front>0.&&ax<.008&&Q.y>.84)c=ink;
+        if(Q.y<.075)c*=.6;
+    }else{
+        if(front>0.&&ax<.19+.10*sat(.5-Q.y)&&Q.y<.66)c=trim; // white apron
+        if(front>0.&&abs(ax-.19-.10*sat(.5-Q.y))<.007&&Q.y<.66)c=ink;
+        if(abs(Q.y-.44)<.030)c=trim*.92;
+        if(abs(abs(Q.y-.44)-.034)<.006)c=ink;
+        if(Q.y>.90-.35*ax)c=tie;
+        if(abs(Q.y-.90+.35*ax)<.009)c=ink;
+        c*=1.-.10*smoothstep(.75,.95,sin(atan(Q.x,Q.z)*15.))*step(Q.y,.40);
+    }
+    return c;
+}
 vec3 beanFace(vec2 p,vec3 c,float who){
     float side=sign(p.x);
     vec2 q=vec2(abs(p.x),p.y);
@@ -150,6 +282,7 @@ vec3 beanFace(vec2 p,vec3 c,float who){
     return c;
 }
 vec3 beanClothes(float who){
+    if(who>=17.)return sohoClothes(who);
     vec3 base=palette[slot+2],trim=palette[slot+3];
     if(k==6){
         if(who==14.)return palette[slot+5]*(.7+.3*smoothstep(.03,.07,abs(sin(atan(Q.x,Q.z)*9.))));

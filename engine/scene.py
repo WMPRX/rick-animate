@@ -21,6 +21,7 @@ class Scene:
     signs: tuple = ()
     shader: str = ""
     caption_words: int = 1
+    art: object = None
 
     def __post_init__(self):
         if self.caption_words not in (1, 2, 3):

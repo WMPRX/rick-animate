@@ -18,8 +18,12 @@ _STYLES = (
     "knit",
     "swept",
     "plain",
+    "coat",
+    "apron",
+    "gown",
 )
-_EXPRESSIONS = ("neutral", "smile", "surprised", "squint", "determined", "blink", "sad")
+_EXPRESSIONS = ("neutral", "smile", "surprised", "squint", "determined", "blink", "sad",
+                "smug", "shock", "talk", "sick", "yuck")
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,7 @@ class CharacterSpec:
     ratio: float = 1.05
     band: tuple = (1.01, 1.09)
     expression: str = "smile"
+    gaze: tuple = (0, 0)
 
     def __post_init__(self):
         if self.style not in _STYLES or self.expression not in _EXPRESSIONS:

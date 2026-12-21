@@ -23,6 +23,14 @@ def _material(m, spec, expression):
     return who, m.materials.index(key)
 
 
+def _gaze(g):
+    """Pack a pupil direction in the fraction of the mood. Zero keeps old scenes unchanged."""
+    if not any(g):
+        return 0
+    x, y = (int(np.clip(round(5 + 4 * a), 1, 9)) for a in g)
+    return (x * 10 + y) / 100 + 0.004
+
+
 def _palette(m, cast):
     data = np.zeros((18, 9, 3), "f4")
     if len(m.materials) > len(data):
@@ -30,7 +38,7 @@ def _palette(m, cast):
     for j, (spec, expression) in enumerate(m.materials):
         data[j, 0] = (
             _STYLES.index(spec.style),
-            _EXPRESSIONS.index(expression),
+            _EXPRESSIONS.index(expression) + _gaze(spec.gaze),
             cast.index(spec) + 1 if spec in cast else 0,
         )
         data[j, 1:] = [
