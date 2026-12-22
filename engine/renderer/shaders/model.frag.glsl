@@ -28,6 +28,7 @@ vec3 face(vec3 V,vec3 n,float nv){
         if(abs(p.y+.044)<.012)c=vec3(.996,.642,.156);
     }
     if(Q.z>.05){
+        if(v>=17.)return sohoFace(p,c);
         if(v>=13.)return beanFace(p,c,v);
         if(v>=3.)return expression(p,c,v);
         vec2 g=q-vec2(.141,-.04);
@@ -81,8 +82,10 @@ float shadow(sampler2DShadow s,vec4 u,float spread,float bias){
     return texture(s,p);
 }
 void main(){
-    slot=(k>=4&&k<=7||k==17)?9*int(seedValue):0;
-    v=(k>=4&&k<=7)?palette[slot].x:seedValue;
+    bool painted=k>=80&&inkLines>0.;                 // stories that light their own materials
+    gQ=Q;gV=seedValue;
+    slot=(k>=4&&k<=7||k>=17&&k<20)?9*int(seedValue):0;
+    v=(k>=4&&k<=7||k==18||k==19)?palette[slot].x:seedValue;
     mood=int(palette[slot].y);
     vec3 V=normalize(eye-P),n=normalize(N);
     if(k==3&&gl_FrontFacing)discard;
@@ -107,6 +110,14 @@ void main(){
             bool cheek=Q.y<-.12&&Q.y>-.86&&sweep<-.49&&length(face(V,n,nv))>.6*length(palette[slot+1]);
             color=vec4(palette[slot].z/255.,float(cheek&&nv>.18&&nv<.31),float(cheek&&nv>.51&&nv<.72),1.);
         }
+        return;
+    }
+    if(k==111)discard;
+    if(k==110){                                       // see-through body, blended over the finished picture
+        float edge2=pow(1.-abs(dot(n,V)),1.6);
+        float scan=.5+.5*sin(P.y*34.-sec*3.);
+        color=vec4(mix(vec3(.10,.50,.62),vec3(.55,1.28,1.24),sat(edge2+seedValue)),
+                   seedValue>.5?.85:.13+.62*edge2+.05*scan);
         return;
     }
     float kicker=smoothstep(.04,.55,-sweep+.26*n.y);
@@ -149,6 +160,8 @@ void main(){
         }
         if(k>=5&&k<=7&&v>=3.)col=v>=13.?beanClothes(v):clothes(v);
         if(k==17)col=palette[slot+4];
+        if(k==18)col=palette[slot+5]*(1.-.35*step(abs(Q.z-7.),.5));
+        if(k==19)col=palette[slot+1];
         if(k==6&&(v==1.||v==5.||v==6.||v==8.)){
             col=v==1.?vec3(.963,.466,.102):vec3(.23,.127,.144);
             float strand=Q.y+.44*sq(Q.x+(v==1.||v==5.?-.24:.24));
@@ -165,15 +178,20 @@ void main(){
         if(k==7&&v==0.&&abs(Q.y-.219)<.009&&fract(atan(Q.x,Q.z)*10.)>.31)col=gold;
         if(k==16)col=red+.056*sin(Q.y*84.);
         if(k==15)col=vec3(.921,.219,.306);
-        if(k<=7){
-            if(k==4){
+        if(k<=7||k>=18){
+            if(k==4||k==19){
                 float key=smoothstep(-.49,.32,sweep+.05);
+                if(v>=17.)key=.12*key+.88*smoothstep(-.44,-.30,sweep+.16*n.y);
                 vec3 shadowTint=mix(vec3(.368,.364,.562),vec3(.432,.302,.459),dawn);
                 vec3 keyTint=mix(vec3(1.09,1.016,.93),vec3(1.19,.996,.76),dawn);
-                float band=smoothstep(.11,.47,Q.y+.04*Q.x+.05*Q.z);
+                float band=v>=17.?0.:smoothstep(.11,.47,Q.y+.04*Q.x+.05*Q.z);
                 col*=mix(shadowTint,keyTint,key)*mix(vec3(1.),vec3(.698,.682,.831),band);
                 col+=vec3(.079,.081,.123)*sat(-n.y)*col;
-                col=mix(col,ink,1.-smoothstep(.042,.104,nv+.034*Q.y));
+                if(k==4)col=mix(col,ink,1.-smoothstep(.042,.104,nv+.034*Q.y));
+            }else if(v>=17.){
+                col*=mix(vec3(.43,.40,.66),vec3(1.14,1.05,.98),smoothstep(-.40,-.16,sweep+.12*n.y));
+                float strip=smoothstep(.035,.0,abs(sweep-.62));
+                col+=(.10+.16*col)*strip*step(-.4,n.y);
             }else{
                 col*=mix(vec3(.48,.462,.677),vec3(1.16,1.057,.981),smoothstep(-.63,.43,sweep));
                 float stitch=sin(163.*Q.y)*cos(152.*Q.x+44.*Q.z);
@@ -197,13 +215,14 @@ void main(){
         if(k==12)col=mod(abs(Q.z),.27)<.048?cream:vec3(1.,.542,.034);
         if(k==13)col=vec3(1.,.985,.919);
         if(k==14)col=mix(vec3(.896,.492,.159),vec3(1.,.798,.38),sat(.51+nl*.51));
-        if(k>=8)col=col*(.83+.216*nl)+.21*high*gold+.12*rim*edge;
+        if(k>=8&&k<18)col=col*(.83+.216*nl)+.21*high*gold+.12*rim*edge;
     }else{
         vec2 st=(P.xz+.48*P.yy)*.027;
         float a=texture(field,st).r;
         float grit=texture(field,st*4.8).b-.5;
         float sh=1.;
-        if(k!=21&&k!=43){
+        if(painted)sh=min(shadow(shade,solar*vec4(P+n*.035,1.),.00041,.0011),shadow(actor,localSun*vec4(P,1.),.00156,.00182));
+        else if(k!=21&&k!=43){
             sh=shadow(shade,solar*vec4(P,1.),.00041,.00063);
             if(k==20||k==40||k==41||k==44||k==24)
                 sh=min(sh,shadow(actor,localSun*vec4(P,1.),.00156,.00182));
@@ -330,11 +349,12 @@ void main(){
                 col*=mix(vec3(.378,.339,.529),vec3(1.17,1.059,.929),(.22+.78*smoothstep(-.15,.62,nl))*sh);
             if(k!=48&&k!=65)col+=.067*grit;
         }
+        gS=sh;
         paint(col,k,P,n,nl,a,grit);
     }
     float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
     if(k==21)fog=.42+.36*smoothstep(90.,275.,dist);
-    if(k>=20&&k!=20&&k!=24&&k!=43){
+    if(k>=20&&k!=20&&k!=24&&k!=43&&!painted){
         col*=mix(vec3(1.),mix(vec3(.76,.727,.911),vec3(1.16,.914,.724),smoothstep(-.17,.48,nl)),dawn);
         col+=.046*(texture(field,(P.xy+P.zy*.62)*.084).r-.5);
     }
@@ -351,10 +371,10 @@ void main(){
     float radius=length(P-burst);
     float spill=flash*exp(-radius*.174)*(.79+.61*sat(dot(n,normalize(burst-P))));
     col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?.41:k<20?.66:1.);
-    if(k>=4&&k<=16){
+    if(k>=4&&k<=16||k==18||k==19){
         vec3 strip=mix(mix(vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm);
         float intensity=k==4?smoothstep(.081,.16,nv):1.;
-        col=mix(col,strip,rimGain*line*intensity*(k==4?.91:k==8?.63:.87));
+        col=mix(col,strip,rimGain*line*intensity*(v>=17.&&k!=8?.55:1.)*(k==4?.91:k==8?.63:.87));
     }
     vec3 haze=mix(mix(air,vec3(1.,.745,.671),dawn*.69),vec3(.157,.261,.489),storm);
     haze=mix(haze,mix(vec3(.614,.645,1.),vec3(.214,.245,.521),storm),snowShade*.91);
@@ -362,7 +382,8 @@ void main(){
     if(k==20||k==24){
         col+=snowShade*vec3(-.044,-.026,.065)*dawn;
     }
-    if((k==20||k==40||k==31||k==44||k==68)&&n.y>.56&&dist<140.){
+    col=mix(col,mist.rgb*(.92+.16*noise(P.xz*.021+P.y*.03+tm*.006)),sat(mist.a*(1.-exp(-.05*max(0.,dist-2.)))));
+    if((painted&&k>=90||k==20||k==40||k==31||k==44||k==68)&&n.y>.56&&dist<140.){
         float occlusion=0.;
         for(int i=0;i<count;i++){
             vec3 a=pads[2*i],d=pads[2*i+1]-a;

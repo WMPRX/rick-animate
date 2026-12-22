@@ -16,5 +16,5 @@ include = ["engine", "engine.*", "examples"]
 namespaces = false
 
 [tool.setuptools.package-data]
-engine = ["fonts/*", "renderer/shaders/*.glsl", "SCENE_API.md"]
-examples = ["*/scene.py", "*/*.md", "*/voice.mp3", "*/words.json", "*/*.glsl"]
+engine = ["fonts/*", "renderer/shaders/*.glsl", "toon/*.glsl", "SCENE_API.md"]
+examples = ["*/scene.py", "*/sound.py", "*/*.md", "*/voice.mp3", "*/words.json", "*/*.glsl"]

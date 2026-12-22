@@ -14,14 +14,33 @@ def _font(size):
     return font
 
 
+def draw_text(draw, xy, text, font, fill, stroke_width=0, stroke_fill=None, anchor="la"):
+    """Fredoka has no s-cedilla, and shapers drop its mark beside the letter. Centre the mark under the s."""
+    plain = text.replace("ş", "s").replace("Ş", "S")
+    x = xy[0] - {"l": 0, "m": 0.5, "r": 1}[anchor[0]] * font.getlength(plain)
+    parts = [((x, xy[1]), plain)]
+    mark = font.getbbox("¸", anchor="ls")
+    drop = font.getbbox("x", anchor="l" + anchor[1])[3] - font.getbbox("x", anchor="ls")[3]
+    for i, c in enumerate(text):
+        if c in "şŞ":
+            s = plain[i]
+            left = font.getlength(plain[: i + 1]) - font.getlength(s)
+            body = font.getbbox(s, anchor="ls")
+            parts.append(((x + left + (body[0] + body[2] - mark[0] - mark[2]) / 2, xy[1] + drop), "¸"))
+    for width, colour in ((stroke_width, stroke_fill), (0, fill)):
+        if colour is None:
+            continue
+        for at, piece in parts:
+            draw.text(at, piece, font=font, fill=colour, stroke_width=width, stroke_fill=colour,
+                      anchor="ls" if piece == "¸" else "l" + anchor[1])
+
+
 @lru_cache(128)
 def _label(text):
     font = _font(240)
     box = font.getbbox(text, stroke_width=22)
-    tile = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]))
-    ImageDraw.Draw(tile).text(
-        (-box[0], -box[1]), text, font=font, fill="white", stroke_width=22, stroke_fill="#130d1c"
-    )
+    tile = Image.new("RGBA", (box[2] - box[0] + 40, box[3] - box[1] + 80))
+    draw_text(ImageDraw.Draw(tile), (20 - box[0], 20 - box[1]), text, font, "white", 22, "#130d1c")
     return np.array(tile.crop(tile.getbbox()))
 
 
@@ -47,7 +66,7 @@ def caption_groups(words, limit=3):
     return groups
 
 
-def caption(frame, t, words):
+def caption(frame, t, words, height=0.696, size=1.0):
     i = next((i for i in reversed(range(len(words))) if words[i]["s"] <= t + 0.016), -1)
     if i < 0 or t > words[i]["e"] + 0.3:
         return
@@ -66,11 +85,11 @@ def caption(frame, t, words):
     H, W = frame.shape[:2]
     dt = t - words[i]["s"]
     pop = 0.94 + 0.14 * ease(0, 0.044, dt) - 0.08 * ease(0.044, 0.109, dt)
-    scale = min(W * 0.000415, W * 0.86 / im.shape[1]) * pop
+    scale = min(W * 0.000415 * size, W * 0.86 / im.shape[1]) * pop
     w, h = [max(1, round(a * scale)) for a in im.shape[1::-1]]
     data = cv.resize(im, (w, h), interpolation=cv.INTER_AREA if scale < 1 else cv.INTER_CUBIC)
     x = (W - w) // 2
-    y = int(0.696 * H) - h // 2
+    y = int(height * H) - h // 2
     roi = frame[y : y + h, x : x + w]
     roi[:] = roi + data[:, :, 3:] / 255.0 * (data[:, :, 2::-1].astype(float) - roi)
 

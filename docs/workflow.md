@@ -4,7 +4,7 @@ Work from the repository root with its virtual environment active. In PowerShell
 
 ## Direct the story
 
-For this edition use [the three reference films](references.md) and [character motion](motion.md) first. The following comedy structure is optional. Keep an existing script intact.
+For this edition read [the style guide](style.md), [the five reference films](references.md) and [character motion](motion.md) first. The following comedy structure is optional. Keep an existing script intact.
 
 Use [the story prompt](../prompts/storytelling.md) to draft a storyboard. Put a picture, an action and a line of narration on each beat. Mark the verified fact and invented details separately. Describe the cast, the place and a prop that will return. Get approval before spending credits.
 
@@ -30,7 +30,7 @@ For new speech, put your ElevenLabs key in the local `.env`. The [voice prompt](
 Read the [camera brief](../examples/avalanche/brief.md). Pick the narrowest timing window and use [direction](../prompts/direction.md) to state the start, subject and deadline. Check duplicate words by occurrence. Subtract the scene’s audio offset before building camera keys. Round only when choosing a frame.
 
 ```sh
-python -m engine new stories/first --from quick-test
+python -m engine new stories/first --from quick-test   # or --from toon
 python -m engine still stories/first --at 0 3.2 3.4 4.3 5.6
 python -m engine render stories/first --shot snowcap --quality draft
 ```
@@ -46,3 +46,7 @@ python -m engine check stories/first --video stories/first/out/draft.mp4
 ```
 
 Read each second beside its spoken line. Where does the picture stop keeping up with the story? Watch those seconds at normal speed and frame by frame. A sheet can miss a blink, a bad cut or a single black frame. Use [review](../prompts/review.md) to name one visible failure, choose a measurement and compare identical frames on the next pass. Preserve the word clock. Get approval before the 1080 × 1920 preview and again before a 2160 × 3840 final.
+
+## Finish and compare
+
+`python -m engine film stories/first` renders the pictures on several processes, builds the sound and joins both. Then run `python -m engine rhythm stories/first/out/film.mp4` and compare it with the table in [the style guide](style.md).

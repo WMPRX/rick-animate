@@ -57,6 +57,15 @@ def main():
     sub.add_parser("doctor")
     sub.add_parser("voices")
     sub.add_parser("sheet").add_argument("video", type=Path)
+    p = sub.add_parser("rhythm", help="Measure cuts, camera, captions and loudness of any video")
+    p.add_argument("video", type=Path)
+    p.add_argument("--out", type=Path, help="Folder for the report, beside the video by default")
+    p = sub.add_parser("film", help="Render a whole film on several processes, with sound")
+    p.add_argument("dir", type=Path)
+    p.add_argument("--width", type=int, default=1080)
+    p.add_argument("--name", default="film")
+    p.add_argument("--workers", type=int)
+    p.add_argument("--span", type=float, nargs=2, metavar=("START", "END"), help="Silent pictures for part of the film")
     sizes = {"draft": 540, "preview": 1080, "final": 2160}
     for cmd in ("new", "voice", "still", "render", "check"):
         p = sub.add_parser(cmd)
@@ -66,7 +75,7 @@ def main():
                 "--from",
                 dest="template",
                 default="quick-test",
-                choices=["quick-test", "character-swap", "avalanche"],
+                choices=["quick-test", "character-swap", "avalanche", "toon"],
             )
         elif cmd == "voice":
             p.add_argument("--text", type=Path)
@@ -95,6 +104,23 @@ def main():
     if cmd == "sheet":
         sheet(args.video)
         return 0
+    if cmd == "rhythm":
+        from .review.rhythm import rhythm
+
+        rhythm(args.video, args.out)
+        return 0
+    if cmd == "film":
+        from .film import film, pictures
+
+        if not re.fullmatch(r"[\w-]+", args.name):
+            raise ValueError("Use letters, digits, - and _ in --name")
+        if args.workers is not None and args.workers < 1:
+            raise ValueError("Use at least one worker")
+        if args.span:
+            print(pictures(args.dir, args.dir / f"out/{args.name}.mp4", args.width, args.span, args.workers))
+        else:
+            film(args.dir, args.width, args.name, args.workers)
+        return 0
     folder = args.dir
     if cmd == "new":
         src = Path(__file__).resolve().parents[1] / "examples" / args.template
@@ -104,7 +130,7 @@ def main():
         has_voice = any((folder / f).exists() for f in ("voice.mp3", "words.json"))
         for f in src.iterdir():
             include = (
-                f.name in ("scene.py", "story.md", "brief.md")
+                f.name in ("scene.py", "sound.py", "story.md", "brief.md")
                 or f.suffix == ".glsl"
                 or (not has_voice and f.name in ("voice.mp3", "words.json"))
             )

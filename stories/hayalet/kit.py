@@ -19,8 +19,9 @@ HERE = Path(__file__).parent
 STYLES = ("soldier", "german", "peasant", "woman", "artist")
 MOODS = ("talk", "grit", "wink", "laugh", "deadpan")
 if "soldier" not in presets._STYLES:
-    presets._STYLES += STYLES
-    presets._EXPRESSIONS += MOODS
+    # costume.glsl numbers these right after the bean cast, so the engine's later additions are left out
+    presets._STYLES = presets._STYLES[: presets._STYLES.index("coat")] + STYLES
+    presets._EXPRESSIONS = presets._EXPRESSIONS[: presets._EXPRESSIONS.index("smug")] + MOODS
     ch._STYLES = presets._STYLES
     ch._EXPRESSIONS = presets._EXPRESSIONS
 C = presets.CharacterSpec
@@ -396,6 +397,8 @@ def code(path):
         return swap(src, "min(.02,.0063*", "min(.0115,.0040*")
     if base != "model.frag":
         return src
+    src = swap(src, "        if(v>=17.)return sohoFace(p,c);\n", "")
+    src = src.replace("v>=17.", "v>=99.")  # the engine's own coat cast is not in this film
     src = swap(src, "int slot,mood;", "int slot,mood;\nfloat gsh=1.;")
     src = swap(src, "float mask=smoothstep(.27,.31,p.y+.043*p.x);\n    vec3 c=mix(palette[slot+1],vec3(.788,.786,.922),mask);",
                "vec3 c=palette[slot+1];")
@@ -419,10 +422,10 @@ def code(path):
                "sh=min(sh,shadow(actor,localSun*vec4(P,1.),.00156,.00182));gsh=sh;")
     src = swap(src, "solar*vec4(P,1.),.00041,.00063)", "solar*vec4(P+N*.05,1.),.00041,.0010)")
     src = swap(src, "paint(col,k,P,n,nl,a,grit);", "if(k>=90)col=stage(k,P,n,nl,nv,a,grit,high);")
-    src = swap(src, "void main(){\n    slot=", (HERE / "stage.glsl").read_text(encoding="utf-8") + "\nvoid main(){\n    slot=")
+    src = swap(src, "void main(){\n    bool painted", (HERE / "stage.glsl").read_text(encoding="utf-8") + "\nvoid main(){\n    bool painted")
     src = swap(src, "k<20?vec3(.66,.745,.972):vec3(.249,.363,.647),storm)", "k<20?vec3(.70,.76,1.02):vec3(.62,.68,1.16),storm)")
     src = swap(src, "vec3(.157,.261,.489),storm);", "vec3(.095,.15,.60),storm);")
-    src = swap(src, "(k==20||k==40||k==31||k==44||k==68)&&n.y", "(k==20||k==40||k==31||k==44||k==68||k>=100)&&n.y")
+    src = swap(src, "k==20||k==40||k==31||k==44||k==68)&&n.y", "k==20||k==40||k==31||k==44||k==68||k>=100)&&n.y")
     # emissive materials ignore night tint, fog and wash
     src = swap(src, "    color=vec4(col,dist);", "    if(k==93)col=lampcol(seedValue)*1.32;\n    color=vec4(col,dist);")
     src = swap(src, "vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm)",

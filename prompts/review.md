@@ -1,7 +1,7 @@
 # 5 · Review and fix
 
 ```
-Use the animation-engine skill. Make a contact sheet of stories/<name>/out/draft.mp4, one frame per second. Compare it with the
+Use the mak-animate skill. Make a contact sheet of stories/<name>/out/draft.mp4, one frame per second. Compare it with the
 narration and tell me where the picture stops keeping up with the story: the time, what should change, what must stay fixed,
 and the frames to compare.
 ```
@@ -14,4 +14,11 @@ fix it, and show the same frames before and after.
 ```
 ```
 The rim light did not change. Target: the rim edge at least 20 % brighter than the cheek beside it. Measure, fix, measure again.
+```
+
+Compare the pace with the references:
+
+```
+Run engine rhythm on the film. Compare cuts, camera drift, caption height and loudness with docs/style.md. Name the three seconds
+that feel slowest or most confusing, fix them, and measure again.
 ```

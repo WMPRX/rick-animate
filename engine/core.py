@@ -103,12 +103,12 @@ class Mesh:
         self.v.append(ar.reshape(-1, 11))
         self.i.append(triangles(*p.shape[:2]) + self.count)
         self.count += p.shape[0] * p.shape[1]
-        if k in [4, 5, 6, 7, 15]:
+        if k in [4, 5, 6, 7, 15, 18, 19]:
             width = (
                 0.037 - 0.016 * n[:, :, 1:2] + 0.012 * n[:, :, 0:1]
                 if k == 4
                 else 0.023
-                if k in (6, 7)
+                if k in (6, 7, 18, 19)
                 else 0.031
             )
             shell = p + width * n

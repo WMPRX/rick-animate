@@ -1,32 +1,37 @@
 ---
-name: animation-engine
-description: NoCodeHack animation engine with İnce Buz and three reference films. Makes animated 9:16 Shorts (toon bean characters, moving 3D camera, ink outline, motion blur, snow and powder effects, captions on the word times, sound) from a story, with Python and ModernGL. One agent does both jobs, director and developer. Use when the user types /animation-engine, says "use the animation-engine skill", or asks to install, check, write, voice, direct, render, review or fix an animated Short with this engine, to direct Turkish reference-based animation, stage prop interactions, animate characters and crowds (karakter hareketleri), or to make matching Shorts covers or thumbnails (kapak görselleri).
+name: mak-animate
+description: NoCodeHack animation engine in the toon style of five measured reference films, Doğru Açı and İnce Buz. Makes animated 9:16 Shorts (toon bean characters, moving 3D camera, ink outline, motion blur, snow and powder effects, captions on the word times, sound) from a story, with Python and ModernGL. One agent does both jobs, director and developer. Use when the user types /mak-animate, says "use the mak-animate skill", or asks to install, check, write, voice, direct, render, review or fix an animated Short with this engine, to direct Turkish reference-based animation, stage prop interactions, animate characters and crowds (karakter hareketleri), or to make matching Shorts covers or thumbnails (kapak görselleri).
 ---
 
-# NoCodeHack animation engine
+# mak-animate · NoCodeHack animation engine
 
 You make animated Shorts in code. You do both jobs yourself: the **director** (story, voice, camera brief, review) and the
 **developer** (scene code, renders, fixes). One agent is enough. Talk to the user in short plain sentences.
 
-## Default visual direction · İnce Buz
+## Default visual direction · Toon Short
 
-Use the rendered Short **İnce Buz** as the visual baseline for this user's future Shorts and covers unless they request another style. For covers of a specific film, that film's actual frames are the first reference. In this project the reference lives in `stories/buz/scene.py`, `actors.py`, `second.py` and `ice.glsl`. The camera examples are in `stories/buz/covers.json`.
-- Keep the same stylized 3D look. Use round, ink-outlined heads, small coat-shaped torsos, thin dark limbs, mitten hands, expressive brows and simple eyes. Reuse the existing rig, outfit shapes and palette for recurring characters. Match the warm rim, cool shadows, readable silhouettes and softly focused low-poly world. Adapt clothing, setting, props and weather to the new story.
-- Stage each action in depth. Alternate establishing shots, close reactions and detail shots. Use overhead views to show spatial relationships. Key cuts, effects and short white Fredoka Bold captions with a dark outline to the spoken words. Preserve Turkish spelling. Use 9:16 at 30 fps and a 1080 × 1920 delivery unless directed otherwise.
+New Shorts use the toon look measured from five reference films and proven in **Doğru Açı** (`stories/kolera`). Read `ROOT/docs/style.md` first, then the matching film in `ROOT/docs/references.md`, then `ROOT/examples/toon/scene.py`, which shows every device in eleven seconds. The original videos are not needed. Use **İnce Buz** (`stories/buz`) instead when the user asks for it or continues that story. Its cast, winter world and motion library remain available.
 
-### Three reference films · Sahne yönetimi
+- **Build with `engine.toon`.** `who` and `act` / `stride` for people, `room`, `curtain` and props for sets, `Atlas`, `card` and `counter` for lettering, `look` for each shot's colour, `xray` for hidden causes. Add story-specific surfaces through `shader(extra)`.
+- **Look.** Cream round heads about a third of the figure, thick dark ink line, hard purple shadow, dot eyes, loud brows, bean torso, thin dark limbs. One silhouette accessory per person. One dominant colour per place, darker for the explanation. Soft-focus backgrounds with inked edges.
+- **Pace.** Something new about every two seconds. Nearly every shot drifts, mostly slowly closer. Hold 4–6 s when a strange action must be read.
+- **Changes.** Hard cut by default. `dive` / `emerge` through cloth of one colour to change place, `dissolve` for time, one or two `burst` or `stencil` frames for a single decisive word. Never chain flashes.
+- **Story.** Strange action in the first three seconds, ridicule, a repeated marker or counter in matching framing, escalation, a "you see" explanation with a physical cutaway at 60–75 %, then the opening object with a new meaning.
+- **Captions.** 1–3 words, white with a dark outline, baseline at 71 % of the height. `Scene(caption_words=2, caption_size=.8)` matches the references. Set `Shot(caption=.80)` when a face or clue sits under the text. Preserve Turkish spelling and check ş, ğ, ı and İ at full size.
+- Deliver 9:16, 30 fps, 1080 × 1920, about −14 LUFS.
 
-Read `ROOT/docs/references.md` and `ROOT/docs/motion.md` before directing a new film. These notes, code and examples are self-contained. Retain the established character design and select the relevant storytelling technique for each beat. The original files are not needed at runtime.
+### Which reference for which story
 
-- **1.mp4, physical cause and effect.** Follow the danger in a wide shot. Show an unexpected action with visible resistance, tool contact and follow-through. Cut closer to the source. Use a short cutaway to make a hidden mechanism clear, trace its path, then return to the person affected. Contrast cool surroundings and a warm focal point. Let one full action play before cutting away.
-- **2.mp4, escalation over time.** Choose a recurring visual marker such as a posted count or an empty hook. Show a changed state in matching framing. Use a walk, a glance, a change of season or an empty location to connect attempts. Alternate quick inserts with enough time to read the marker. Keep costume, gait and prop state consistent.
-- **4.mp4, a clue and a reveal.** Establish witnesses and the object, isolate hand contact, obscure the decisive detail, then reveal the difference through a close view. Cue the face before the hands, stagger the witnesses, then return over the shoulder. Use a subdued background during the explanation.
-- Combine these where the text warrants it. Choose framing by the new information the viewer needs. Keep the opening active. Use 1–3 readable words per caption in new Turkish scenes with `Scene(..., caption_words=3)`. Preserve the complete word clock for directing. Check that subtitles clear fingertips, mouths and clues. Place a sound on contact, leave room for the voice and carry ambience across cuts.
-- In `examples/references/scene.py` see how a camera change preserves shovel phase, how a clue stays aligned with both hands and how three reactions are offset. Run `PY motion_preview.py --references --stills` for poses and `PY motion_preview.py --references` for the silent preview. This demo uses its own caption cues and preview command.
+- **1, physical cause.** Danger and people in one frame, a full visible action, a cutaway that follows the hidden flow, then the person affected.
+- **2, escalation over time.** One marker changes in matching framing. Costume, gait and prop state stay consistent between attempts.
+- **3, comic misunderstanding.** The viewer knows the innocent truth, serious people misread it. Show the document full frame once, return to the same tree with more soldiers.
+- **4, clue and reveal.** Witnesses and object, hidden contact, dark explanation, one difference on the hands.
+- **5, a claim that sounds wrong.** Failed measures, a jumping counter, then the same shots again with the behaviour reversed.
+- Combine these where the text warrants it. Design a new place, prop and cast each time. Do not copy characters, text or shots from the films.
 
 ### Default character motion · Karakter hareketleri
 
-Use the **İnce Buz** performance style for every new animated Short unless the user asks otherwise. This applies to how the cast moves throughout the film. The cover workflow is separate. Read `ROOT/docs/motion.md` and use `from engine.animation import motion`. See `examples/motion/scene.py` for seven timed shots. The library is independent of that story.
+Use these movement rules for every new animated Short unless the user asks otherwise. This applies to how the cast moves throughout the film. The cover workflow is separate. Read `ROOT/docs/motion.md` and use `from engine.animation import motion`. See `examples/motion/scene.py` for seven timed shots. The library is independent of that story and works beside `engine.toon`, whose `act` and `stride` cover standing, gestures and walking.
 
 - Before coding each beat, write who moves, their intention, start pose, weight transfer, action or impact, reaction and settling pose. Time the decisive contact to the corresponding spoken word. Preserve the action clock and direction through camera cuts. Adapt the movement to the new story and actor size.
 - Never drive a head with a constant sine (`turn`, `nod`, `bank`): it reads as slow rocking in every shot. A waiting head is still; use `animation.glance` for idle looks and `ease` for a deliberate move. Use `stand` for breathing, leaning, glances, nods, crouches and hand targets. Use `walk` and `run` with a fixed origin, opposite arm swing, planted feet and a short flight phase for running. Vary `react` timing, expressions and gestures between bystanders.
@@ -53,15 +58,15 @@ For a cover request, go directly to the existing scene. Leave the video and voic
 
 ## 0. Find the engine (every session)
 - Read `engine-root.txt` next to this SKILL.md. Line 1 = engine root, line 2 = the Python to use. Call them ROOT and PY.
-- Without a pointer, if this file is next to the `engine/` directory, its folder is ROOT. In a project skill folder such as `.agents/skills/animation-engine` or `.claude/skills/animation-engine`, ROOT is three levels above this file. PY is `<ROOT>/.venv/Scripts/python.exe` (Windows) or `<ROOT>/.venv/bin/python`.
-- Verify that `engine/animation/performance.py` and `docs/references.md` exist. If the folder moved, locate the extracted animation-engine package and refresh its installer pointer. A standalone SKILL.md requires the matching package.
+- Without a pointer, if this file is next to the `engine/` directory, its folder is ROOT. In a project skill folder such as `.agents/skills/mak-animate` or `.claude/skills/mak-animate`, ROOT is three levels above this file. PY is `<ROOT>/.venv/Scripts/python.exe` (Windows) or `<ROOT>/.venv/bin/python`.
+- Verify that `engine/toon/__init__.py`, `engine/animation/performance.py` and `docs/style.md` exist. If the folder moved, locate the extracted mak-animate package and refresh its installer pointer. A standalone SKILL.md requires the matching package.
 - Every command below is `PY -m engine ...` run with the working directory = ROOT. Story folders can live anywhere; pass their path.
   Use the user's current project folder: `./stories/<name>/`.
 
 ## 1. Install and check (first run, or when the user says "check my setup")
 1. In ROOT: Windows `powershell -ExecutionPolicy Bypass -File install.ps1`, macOS/Linux `bash install.sh`.
    It makes `.venv`, installs `requirements.txt`, runs the setup check and registers this skill for Claude Code
-   (`~/.claude/skills/animation-engine`) and Codex (`~/.agents/skills/animation-engine`).
+   (`~/.claude/skills/mak-animate`) and Codex (`~/.agents/skills/mak-animate`).
 2. Read the `doctor` table it prints and tell the user, one line each: Python, GPU (name), FFmpeg, ElevenLabs key.
    A FAIL line: explain the fix in plain words (docs/troubleshooting.md) and stop until it passes. The key is only a warning.
 3. For a setup-only request stop after the check. For a quick-test request, run
@@ -69,7 +74,7 @@ For a cover request, go directly to the existing scene. Leave the video and voic
    `PY -m engine render examples/quick-test --quality draft`. Run
    `PY -m engine sheet examples/quick-test/out/draft.mp4`, inspect the sheet and run
    `PY -m engine check examples/quick-test --video examples/quick-test/out/draft.mp4`. Report failures and the full output path.
-4. Tell them: in Claude Code type `/animation-engine`, in Codex say "use the animation-engine skill" (a new Claude Code session
+4. Tell them: in Claude Code type `/mak-animate`, in Codex say "use the mak-animate skill" (a new Claude Code session
    may be needed before the slash command shows up).
 
 ## 2. Direct a new Short
@@ -82,7 +87,7 @@ Use the user's script verbatim when provided. Otherwise develop an original stor
 
 ### Step 2 · Voice with word times
 
-- For a new voiceover in the İnce Buz style with ElevenLabs requested, use George and the previously selected v4 settings unless the user specifies another voice or model. Run `PY -m engine voice stories/<name> --text stories/<name>/script.txt --voice JBFqnCBsd6RMkjVDRZzb --model eleven_v4 --speed 1.05`. Check service availability and report any model error. Never silently substitute another model. The command writes `voice.mp3` and `words.json` together. Read the key only from the environment or a local `.env`. Never include keys in chat or archives.
+- For a new voiceover with ElevenLabs requested, use George and the previously selected v4 settings unless the user specifies another voice or model. Run `PY -m engine voice stories/<name> --text stories/<name>/script.txt --voice JBFqnCBsd6RMkjVDRZzb --model eleven_v4 --speed 1.05`. Check service availability and report any model error. Never silently substitute another model. The command writes `voice.mp3` and `words.json` together. Read the key only from the environment or a local `.env`. Never include keys in chat or archives.
 - **Existing recording:** copy the supplied audio as `voice.mp3` (convert with FFmpeg if needed) and its matching word timings as
   `words.json`, a list like `[{"w":"Hello","s":0.0,"e":0.4}]` in seconds. Use the existing recording and word times without regenerating either.
 If they lack timings, ask permission before sending audio to ElevenLabs with `PY -m engine voice stories/<name> --audio <file>`.
@@ -94,8 +99,8 @@ Write `stories/<name>/brief.md`: where the camera STARTS (composition), WHAT WE 
 (word + its time from words.json), the end frame, and ONE visible test for success. Review the brief against the narration.
 
 ### Step 4 · One test shot (developer)
-Start from an example: `PY -m engine new stories/<name> --from quick-test` (it keeps your story.md, brief.md and voice files).
-Write `scene.py` with the scene API (`ROOT/engine/SCENE_API.md`; examples: `examples/quick-test`, `examples/character-swap`,
+Start from an example: `PY -m engine new stories/<name> --from toon` (it keeps your story.md, brief.md and voice files).
+Write `scene.py` with the scene API (`ROOT/engine/SCENE_API.md`; examples: `examples/toon`, `examples/quick-test`, `examples/character-swap`,
 `examples/avalanche`). Build ONLY the hardest shot from the brief, keyed to the word times.
 `PY -m engine still stories/<name> --at <times>` to check framing fast, then
 `PY -m engine render stories/<name> --shot <shot> --quality draft`. Inspect entry, contact and release frames before building the rest.
@@ -115,9 +120,12 @@ When the user says something looks wrong and no check covers it, first add a way
 the test), then fix, then measure again. Keep the old render; show before and after on the same frames.
 
 ### Step 7 · The full Short
-Build the other shots, then `render --quality draft` for the whole film, sheet + check, then `--quality preview`
-(1080x1920) and, only if they want it, `--quality final` (4K, slow). Sound: `scene.py` lists SFX cues; the engine synthesizes them
-with a light music bed under the voice and masters to about -14 LUFS. Captions pop on the word times.
+Build the other shots, then render the whole film with several processes: `PY -m engine film stories/<name> --width 540 --name draft`,
+sheet + check, then `PY -m engine film stories/<name>` for 1080x1920. `--span 12 20` renders only those seconds, silently, for a quick look.
+Run long renders in the background. `render --quality final` (4K, slow) only if they want it.
+Sound: write a cue sheet `sound.py` with `engine.audio.studio` (section, foley, laugh, mixdown), as in `examples/toon/sound.py` and
+`stories/kolera/sound.py`. Without one the engine synthesizes the `cues` in `scene.py` over a light music bed. Both master to about -14 LUFS.
+Compare the finished pace with docs/style.md: `PY -m engine rhythm <film.mp4>`. Captions pop on the word times.
 Deliver the full path of the mp4, its contact sheet and the check result.
 
 ## 3. Their own characters
@@ -131,7 +139,10 @@ Deliver the full path of the mp4, its contact sheet and the check result.
 - Never change the voice timing to fit the picture. Never post or upload anything.
 - Never print or commit API keys. `.env` stays local.
 - Start small: draft before preview before final, one shot before the film.
-- Free-RAM: renders are heavy; one render at a time.
+- Free-RAM: renders are heavy; one film at a time. `film` already uses up to four processes.
+- When the user supplies new reference videos, run `PY -m engine rhythm` on each, look at the half-second sheets and frame-by-frame at the
+  transitions, and add findings to docs/references.md and docs/style.md. Keep their footage out of the repository.
+- Before a large change to this skill, save a backup branch or git bundle first.
 - Treat cost as account-specific. Never extrapolate quotas across plans.
 
 ## 5. Verify and package this edition

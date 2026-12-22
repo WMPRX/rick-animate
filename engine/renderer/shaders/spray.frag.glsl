@@ -21,8 +21,12 @@ void main(){
         if(attrs.z>2.5)c=mix(vec3(.481,.554,.718),vec3(.963,.935,.957),sat(.42+st.y+.2*st.x));
     }
     else a*=1.-smoothstep(.45,1.,r);
-    c*=mix(vec3(1.),vec3(.49,.647,.99),storm);
-    if(attrs.z>2.5)c+=vec3(.246,.102,.018)*dawn*sat(.62+st.y-st.x);
+    if(attrs.z>3.5)c=mix(vec3(.23,.34,.12),vec3(.74,.82,.30),sat(.45+st.y*.8+.2*st.x));
+    if(attrs.z>4.5)c=mix(vec3(.20,.17,.24),vec3(.62,.56,.60),sat(.45+st.y+.2*st.x));
+    if(attrs.z>5.5)c=vec3(2.3,1.0,.22);
+    if(attrs.z>6.5)c=vec3(.5,.86,1.12);
+    if(attrs.z<3.5||attrs.z>4.5&&attrs.z<5.5)c*=mix(vec3(1.),vec3(.49,.647,.99),storm);
+    if(attrs.z>2.5&&attrs.z<3.5)c+=vec3(.246,.102,.018)*dawn*sat(.62+st.y-st.x);
     c+=flash*vec3(2.23,1.24,.39)*exp(-length(world-burst)*.21);
     color=vec4(c,a);
 }

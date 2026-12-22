@@ -12,8 +12,9 @@ from ..camera import project
 from ..characters import _material, _palette, _skull
 from ..core import Mesh, V, ease, unit
 from ..context import create_context
-from ..export import _font, caption, caption_groups
+from ..export import _font, caption, caption_groups, draw_text
 from ..lighting import SUNS, sunlight
+from ..transitions import apply
 
 cv.setNumThreads(3)
 quad = """out vec2 uv;
@@ -56,7 +57,7 @@ def _textures(ctx, signs):
         draw = ImageDraw.Draw(im)
         if font.getlength(text) > im.width:
             font = _font(max(1, int(size * im.width / font.getlength(text))))
-        draw.text(pos, text, font=font, fill=255, anchor="mm")
+        draw_text(draw, pos, text, font, 255, anchor="mm")
 
     a = Image.new("L", (2048, 180))
     draw(a, (1024, 84), title, 144)
@@ -107,7 +108,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         )
 
         def program(vert, frag):
-            return ctx.program(vertex_shader=src + vert, fragment_shader=src + frag)
+            pixel = src.replace("#version 330", "#version 330\n#define FRAGMENT", 1)
+            return ctx.program(vertex_shader=src + vert, fragment_shader=pixel + frag)
 
         self.model = program(_code("model.vert"), _code("model.frag").replace("#costume", _code("costume.glsl")))
         self.post = program(quad, _code("finish.frag"))
@@ -118,11 +120,15 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.drops = ctx.buffer(reserve=490000, dynamic=True)
         self.spray = ctx.vertex_array(self.snow, [(self.drops, "3f 4f /i", "center", "settings")])
         self.letters, self.field, self.signs = _textures(ctx, scene.signs)
+        self.art = None
+        if scene.art is not None:
+            self.art = _load_texture(ctx, np.asarray(scene.art)[::-1])
+            self.art.anisotropy = 8.0
         self.signs.use(6)
         self.letters.use(1)
         self.field.use(2)
         depth = program(
-            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==40.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
+            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==40.||kind>=200.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
             "void main(){}",
         )
         self.depth = depth
@@ -153,7 +159,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.current = None
         for p in (self.model, self.sky, self.post, self.snow):
             _set_uniform(
-                p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, texel=(1 / size[0], 1 / size[1])
+                p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, art=7, texel=(1 / size[0], 1 / size[1])
             )
 
     def _select(self, shot):
@@ -182,6 +188,13 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         _set_uniform(self.model, pads=pads, count=len(soles))
         if geom is not None:
             v, i = geom
+            see = v[i[::3], 9] >= 110
+            see &= v[i[::3], 9] < 112
+            if see.any():                    # see-through triangles go last and are drawn separately
+                tri = i.reshape(-1, 3)
+                i = np.concatenate((tri[~see], tri[see])).ravel()
+            solid = i.size - 3 * int(see.sum())
+            geom = v, i
             for buf, data in [(self.buf, v), (self.idx, i)]:
                 if data.nbytes > buf.size:
                     buf.orphan(data.nbytes)
@@ -204,7 +217,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             **m.uniforms,
         )
         _set_uniform(self.model, palette=_palette(m, self.scene.cast), trace=False)
-        self.elements = i.size if geom is not None else 0
+        self.elements = solid if geom is not None else 0
         if getattr(self,'mask_only',False):
             _set_uniform(self.model, **args)
             return
@@ -213,22 +226,31 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         ctx.enable(gl.DEPTH_TEST)
         _set_uniform(self.depth, vp=loc.T)
         if geom is not None:
-            self.cast.render(vertices=i.size)
+            self.cast.render(vertices=solid)
         self.img.use()
         self.img.clear()
         self.signs.use(6)
         self.letters.use(1)
         self.field.use(2)
         self.sun.use(3)
+        if self.art:
+            self.art.use(7)
         self.sh.use(4)
 
         _set_uniform(self.model, **args)
         if self.land:
             self.land[0].render()
         if geom is not None:
-            self.people.render(vertices=i.size)
+            self.people.render(vertices=solid)
         _set_uniform(self.sky, **args)
         self.flat.render(vertices=3)
+        if geom is not None and solid < i.size:
+            ctx.enable(gl.BLEND)
+            self.img.depth_mask = False
+            ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE
+            self.people.render(vertices=i.size - solid, first=solid)
+            self.img.depth_mask = True
+            ctx.disable(gl.BLEND)
         if flakes is not None and flakes.size:
             z = (eye - flakes[:, :3]) @ basis[:, 2]
             flakes[:, 4] *= np.clip((z - 0.32) / (flakes[:, 3] * 1.3 + 0.38), 0, 1)
@@ -256,9 +278,16 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         ctx.disable(gl.BLEND)
 
     def draw(self, f, still=False):
+        shot = self.scene.shot(f)
+        frame = self._picture(f, shot, still)
+        if self.scene.transitions:
+            frame = apply(self.scene, f, frame, lambda other: self._picture(f, other, still))
+        caption(frame, f / self.scene.fps + self.scene.audio_start, self.words, shot.caption, self.scene.caption_size)
+        return frame
+
+    def _picture(self, f, shot, still=False):
         self.final.use()
         self.final.clear()
-        shot = self.scene.shot(f)
         self._select(shot)
         quick = any(a <= f / self.scene.fps <= b for a, b in shot.fast)
         rush = any(a <= f / self.scene.fps <= b for a, b in shot.rush)
@@ -276,10 +305,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         arr = np.frombuffer(self.final.read(components=3), dtype="u1").reshape(
             self.final.height, self.final.width, 3
         )
-        frame = cv.resize(arr, (self.w, self.h), interpolation=cv.INTER_AREA)[::-1, :, ::-1].copy()
-
-        caption(frame, f / self.scene.fps + self.scene.audio_start, self.words)
-        return frame
+        return cv.resize(arr, (self.w, self.h), interpolation=cv.INTER_AREA)[::-1, :, ::-1].copy()
 
     def _mask(self):
         self.img.use()
