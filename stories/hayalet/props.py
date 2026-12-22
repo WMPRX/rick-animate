@@ -185,15 +185,14 @@ def goose(m, p, yaw=0, t=0, s=1.0, peck=0.0, look=0.0, flap=0.0, beak=0.0):
 
     def w(x, y, z):
         return p + A @ (s * V(x, y, z))
-    bob = .02 * sin(t * 5)
-    ball(m, w(0, .62 + bob, -.05), s * V(.33, .31, .52), "#fffdf6", MAT, A @ tilt(-.12), .03)
-    ball(m, w(0, .78 + bob, -.56), s * V(.15, .10, .22), "#fffdf6", MAT, A @ tilt(.5), .025, 13, 9)
+    ball(m, w(0, .62, -.05), s * V(.33, .31, .52), "#fffdf6", MAT, A @ tilt(-.12), .03)
+    ball(m, w(0, .78, -.56), s * V(.15, .10, .22), "#fffdf6", MAT, A @ tilt(.5), .025, 13, 9)
     for d in (-1, 1):
-        ball(m, w(d * (.31 + .25 * flap), .70 + bob + .3 * flap, -.10), s * V(.08 + .28 * flap, .20, .38), "#ece8e4", MAT, A @ roll(d * (.12 + .9 * flap)), .025, 15, 9)
+        ball(m, w(d * (.31 + .25 * flap), .70 + .3 * flap, -.10), s * V(.08 + .28 * flap, .20, .38), "#ece8e4", MAT, A @ roll(d * (.12 + .9 * flap)), .025, 15, 9)
         rod(m, w(d * .13, .36, .02), w(d * .13, .04, .05), .028 * s, "#f08a24", ink=.015, n=8)
         puff(m, w(d * .13, .035, .14), s * V(.19, .05, .27), "#f08a24", R=A, e=.7, ink=.015, n=13, r=7)
-    a = V(0, .82 + bob, .30)
-    top = lerp(V(.02 * sin(t * 3), 1.52 + bob, .44), V(0, 1.12, 1.02), peck)
+    a = V(0, .82, .30)
+    top = lerp(V(0, 1.52, .44), V(0, 1.12, 1.02), peck)
     mid = lerp(V(0, 1.22, .24), V(0, 1.16, .56), peck)
     u = np.linspace(0, 1, 13)[:, None]
     path = (1 - u) ** 2 * a + 2 * u * (1 - u) * (2 * mid - .5 * (a + top)) + u ** 2 * top

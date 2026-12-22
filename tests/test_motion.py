@@ -3,7 +3,7 @@ from math import pi
 
 import numpy as np
 
-from engine.animation import motion
+from engine.animation import glance, motion
 from engine.camera import Shot
 from engine.characters.presets import dew, pip, ren, guest
 from engine.checks import _contacts
@@ -18,6 +18,23 @@ def mesh():
 
 
 class MotionTests(unittest.TestCase):
+    def test_waiting_head_is_still(self):
+        for spec in (dew, pip, ren, guest):
+            heads = [motion.stand(mesh(), t, spec, V(1, 0, 2), yaw=.3) for t in np.arange(0, 4, .1)]
+            for h, H in heads[1:]:
+                np.testing.assert_allclose(h, heads[0][0], atol=1e-9)
+                np.testing.assert_allclose(H, heads[0][1], atol=1e-9)
+
+    def test_walking_head_stays_level(self):
+        for t in np.arange(0, 2, .05):
+            _, H = motion.walk(mesh(), t, ren, V(0, 0, 0), yaw=.2)
+            self.assertAlmostEqual(H[1, 0], 0, places=9)
+
+    def test_glance_rests_between_looks(self):
+        v = np.array([glance(t, 1) for t in np.arange(0, 11, 1 / 30)])
+        self.assertGreater((abs(np.diff(v)) < 1e-9).mean(), .7)
+        self.assertLessEqual(abs(v).max(), 1)
+
     def test_sized_walk_and_run_plant(self):
         sh = Shot("gait", 0, [(0, (3,2,6), (0,1,0), 56), (1, (2,2,7), (0,1,1), 56)])
         for gait in (motion.walk, motion.run):

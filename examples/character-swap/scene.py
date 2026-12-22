@@ -1,6 +1,5 @@
 """A wave on the way home."""
 
-from math import sin
 
 import numpy as np
 
@@ -53,7 +52,6 @@ def make(hero):
             stride=0.81,
             cadence=2.2,
             turn=turn(t, 1.46, 2.71, -0.18, -0.56),
-            nod=0.056 * sin(6 * t),
             wave=gesture(t, 2.8, 4.52),
             expression="blink" if 1.36 < t < 1.46 else "smile",
         )

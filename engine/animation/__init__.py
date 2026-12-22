@@ -25,6 +25,16 @@ def steps(phase, at, heading=None, contact=1.0):
     return feet
 
 
+def glance(t, seed=0, hold=1.1, move=0.2):
+    """Look around the way people do: rest, a quick turn, rest again. Returns -1..1.
+
+    Use it instead of a sine for idle looks. turn=.4 * glance(t, seed=i)"""
+    looks = (-0.9, 0.35, 1.0, -0.25, 0.7, -1.0, 0.1)
+    n = int(np.floor(t / hold))
+    a, b = (looks[(j * 3 + seed * 2) % len(looks)] for j in (n - 1, n))
+    return lerp(a, b, ease(0, move, t - n * hold))
+
+
 def turn(t, start, end, yaw0, yaw1):
     return lerp(yaw0, yaw1, ease(start, end, t))
 
@@ -43,6 +53,7 @@ def walk(m, t, spec, origin, yaw=0, stride=0.85, cadence=2.3, running=False, wav
     feet = steps(phase, at, contact=0.69 if running else 1.0)
     o = origin + A[:, 2] * phase * stride
     swing = cos(phase * pi)
+    pose_args.setdefault("head_bank", 0)  # the body rocks, the head stays level
     hands = [
         o + A @ V(0.476 * d, 1.52 + 0.22 * running + 0.13 * swing**2, 0.12 + d * swing * 0.48)
         for d in (-1, 1)
@@ -58,6 +69,6 @@ def walk(m, t, spec, origin, yaw=0, stride=0.85, cadence=2.3, running=False, wav
         hands=hands,
         bob=(0.14 if running else 0.07) * sin(phase * pi) ** 2,
         lean=0.16 if running else 0.043,
-        bank=0.054 * swing,
+        bank=0.03 * swing,
         **pose_args,
     )

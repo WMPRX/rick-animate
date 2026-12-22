@@ -184,20 +184,24 @@ def pose(
     hands=None,
     id=None,
     expression=None,
+    head_bank=None,
 ):
+    """Everything the head does comes from the arguments. Idle life is a chest breath and
+    blinks; a constant sway here would rock every head in every film."""
     who, slot = _material(m, spec, expression)
     o = np.asarray(o)
     A = rot(yaw)
     B = A @ roll(bank) @ tilt(lean)
     phase = min(who, 13)
-    H = A @ rot(turn) @ roll(bank * 1.1 + 0.043 * sin(t * 4 + phase)) @ tilt(nod)
+    H = A @ rot(turn) @ roll(bank * 1.1 if head_bank is None else head_bank) @ tilt(nod)
     L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
     w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
-    hip = o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
+    hip = o + up * (L + bob)
+    breath = 1 + 0.012 * sin(t * 2.6 + phase) * V(0, 0, 0, 0, 0.5, 1, 1, 0.5, 0, 0)
     head = hip + B @ V(0, 1.49, 0.082)
     m.shape(
         hip,
-        w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
+        w * breath * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
         [0, 0.003, 0.026, 0.067, 0.25, 0.53, 0.9, 1.02, 1.1, 1.136],
         5,
         slot,

@@ -13,7 +13,7 @@ HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import kit
-from engine.animation import motion, steps
+from engine.animation import glance, motion, steps
 from engine.camera import Shot
 from engine.core import V, align, ease, eye3, lerp, roll, rot, sat, tilt, unit, up
 from engine.scene import Scene
@@ -58,7 +58,8 @@ def march(m, clock, spec, origin, yaw=0, stride=.66, cadence=2.3, hands=None, sc
         feet = [(o + (f[0] - o), None) for f in feet]
     kw.setdefault("lean", .05)
     kw.setdefault("bob", .06 * sin(phase * pi) ** 2)
-    kw.setdefault("bank", .05 * s)
+    kw.setdefault("bank", .025 * s)
+    kw.setdefault("head_bank", 0)
     return stand(m, clock, spec, o, yaw, mood or spec.expression, grips, scale, feet=feet, id=id, **kw), o
 
 
@@ -115,12 +116,12 @@ def carry(m, clock, z0, moods=None, goose_on=False, bounce=1.0):
     for i, (s, x, z, mood) in enumerate(CREW):
         # everyone steps together; hands stay on the belly of the tank
         (h, H), o = march(m, clock, s, base + V(x, 0, z), 0, STRIDE, CAD, lambda o, A: [V(o[0] - .36, y + .03, o[2] + .1), V(o[0] + .36, y + .03, o[2] + .1)],
-                          mood=(moods or {}).get(s.name, mood), nod=.05, turn=.10 * sin(clock * 2 + i))
+                          mood=(moods or {}).get(s.name, mood), nod=.05)
         heads.append((h, H))
     c = V(0, y, z0 + clock * SPEED)
     BALLOON.put(m, c, roll(.018 * sin(clock * CAD * pi)), warp=soft(clock, wob=.012))
     if goose_on:
-        goose(m, c + V(.2, 3.42, -.15), .0, clock, 1.15, look=.5 * sin(clock * 2.1), flap=.35 * max(0, sin(clock * 7)))
+        goose(m, c + V(.2, 3.42, -.15), .0, clock, 1.15, look=.5 * glance(clock, 1), flap=.35 * max(0, sin(clock * 7)))
     return c, heads
 
 
@@ -185,7 +186,7 @@ def s04(m, t, T):
     a, b = V(-1.25, 0, 26.5), V(1.05, 0, 26.6)
     stand(m, T, koylu, a, pi, "surprised", [a + V(.55, 1.35, -1.2), a + V(-.5, 1.42, -1.2)], turn=-.85 * look, lean=.12)
     stand(m, T, kadin, b, pi, "surprised", [b + V(.5, 1.42, -1.2), b + V(-.35, 1.42, -1.2)], turn=.85 * look, lean=.12)
-    goose(m, V(0, 1.42, 25), pi + .5 * sin(T * 2), T, .75)
+    goose(m, V(0, 1.42, 25), pi, T, .75, look=.6 * glance(T, 2, .7))
 
 
 @shot("saskin", 9.00, "field", "back", (0, (-.4, 2.5, 18.6), (0, 2.55, 26.5), 47), (1, (0, 2.6, 19.9), (0, 2.72, 26.5), 46), shadow=((0, 0, 24), 18))
@@ -197,8 +198,8 @@ def s05(m, t, T):
     low = [a + V(-.55 * d, 1.45, -1.2) for d in (-1, 1)]
     stand(m, T, koylu, a, pi, "blink" if r > .5 else "surprised", [lerp(p, q, r) for p, q in zip(low, h)], nod=.12 * r, lean=.10 - .16 * ease(10.15, 10.35, T))
     c = ease(9.3, 9.6, T)
-    stand(m, T, kadin, b, pi, "surprised", [lerp(b + V(.5, 1.45, -1.2), b + V(.42, 2.32, -.45), c), lerp(b + V(-.4, 1.45, -1.2), b + V(-.34, 2.26, -.5), c)], turn=.2 * sin(T * 3), bank=.05 * sin(T * 5))
-    goose(m, V(0, 1.42, 25.05), pi, T, .75, look=.6 * sin(T * 4))
+    stand(m, T, kadin, b, pi, "surprised", [lerp(b + V(.5, 1.45, -1.2), b + V(.42, 2.32, -.45), c), lerp(b + V(-.4, 1.45, -1.2), b + V(-.34, 2.26, -.5), c)], turn=lerp(.12, -.35, ease(10.1, 10.3, T)))
+    goose(m, V(0, 1.42, 25.05), pi, T, .75, look=.6 * glance(T, 2, .7))
 
 
 @shot("akil", 10.72, "field", "back", (0, (.6, 2.75, 19.6), (0, 2.65, 26.5), 45, 1), (1, (-.4, 2.7, 19.3), (0, 2.6, 26.5), 45, -2), shadow=((0, 0, 24), 18))
@@ -221,7 +222,7 @@ def s06(m, t, T):
     a_ = np.linspace(0, 5 * pi, 50) + w
     rr = np.linspace(.04, .30, 50)
     tube(m, np.stack((b[0] - 1.02 + rr * np.cos(a_), 3.42 + rr * np.sin(a_), 0 * a_ + 25.9), 1), .022, "#ffffff", GLOW, 0, 6)
-    goose(m, V(0, 1.42, 25.05), pi, T, .75, look=.8 * sin(T * 6))
+    goose(m, V(0, 1.42, 25.05), pi, T, .75, look=.8 * glance(T, 4, .5, .14))
 
 
 # ================================================================= 3. A real one weighs forty tons
@@ -411,7 +412,7 @@ def s15(m, t, T):
     turned(m, pal, [.001, .38, .38, .001], [0, 0, .05, .05], "#b9864a", WOOD, tilt(.9), .025, 21, .8)
     for i, col in enumerate(("#e2463f", "#ffd24d", "#3a86d8", "#fffdf6", "#4f8433")):
         ball(m, pal + tilt(.9) @ V(.24 * cos(i * 1.1), .07, .19 * sin(i * 1.1)), (.065, .03, .065), col, RUB, tilt(.9), .012, 9, 7)
-    stand(m, T, ressam, p, -.40, "smile" if T < 28.8 else "wink", [hand, pal + V(.05, -.08, .05)], turn=lerp(-.5, .35, ease(28.7, 28.92, T)), bank=.05 * sin(T * 6))
+    stand(m, T, ressam, p, -.40, "smile" if T < 28.8 else "wink", [hand, pal + V(.05, -.08, .05)], turn=lerp(-.5, .35, ease(28.7, 28.92, T)))
 
 
 @shot("dekorcu", 29.16, "studio", "warm", (0, (2.2, 2.0, 8.6), (.1, 3.0, -1.5), 50, 2), (1, (.8, 2.5, 7.6), (0, 2.95, -1.5), 50, 0), shadow=((0, 0, 0), 12), sd=0.15)
@@ -459,7 +460,7 @@ def s17(m, t, T):
     waves(m, c, B, T, 4, 1.7, 1.7, r0=.45, r1=.9)
     p = V(1.05, 0, -.7)
     beat = abs(sin(T * 7.2))
-    stand(m, T, sesci, p, -.15, "smile" if T > 31.5 else "deadpan", [p + V(-.62, 2.86, .12), p + V(.75, 2.0 + .22 * beat, .55)], nod=.20 * beat - .05, turn=-.25 + .1 * sin(T * 3.6), bob=-.05 * beat)
+    stand(m, T, sesci, p, -.15, "smile" if T > 31.5 else "deadpan", [p + V(-.62, 2.86, .12), p + V(.75, 2.0 + .22 * beat, .55)], nod=.06, turn=-.25)
 
 
 # ================================================================= 6. The Ghost Army
@@ -515,7 +516,7 @@ def s20(m, t, T):
         if i == 0:
             g = [o + V(-.55, 1.5 + .5 * hush, .3), lerp(o + V(.42, 2.05, .55), o + V(.03, 2.62, .74), hush)]
         crouch = -.30 - .05 * sin(ph * pi) ** 2
-        stand(m, T + i, s, o, 0, "deadpan" if hush > .5 else ("grit", "deadpan", "grit", "surprised")[i], g, feet=feet, bob=crouch, lean=.20, nod=-.12, turn=.45 * sin(T * 2.4 + i * 2) * (1 - hush), id=s.name)
+        stand(m, T + i, s, o, 0, "deadpan" if hush > .5 else ("grit", "deadpan", "grit", "surprised")[i], g, feet=feet, bob=crouch, lean=.20, nod=-.12, turn=.45 * glance(T, i, .8) * (1 - hush), id=s.name)
         pos.append(pole)
     a, b = pos[1] + V(0, 0, .8), pos[2] - V(0, 0, .8)
     rod(m, a, b, .07, "#8a5f38", WOOD, .03)
@@ -524,7 +525,7 @@ def s20(m, t, T):
     for z in (-.7, .7):
         ring(m, c + V(0, 0, z), .57, .045, "#d9b26a", eye3, WOOD, 25)
         rod(m, c + V(0, .5, z), c + V(0, .56, z), .05, "#d9b26a", WOOD, .02)
-    goose(m, V(1.55, 0, z0 + 4.3 + clock * cad * stride), .0, T, 1.0, look=.4 * sin(T * 3))
+    goose(m, V(1.55, 0, z0 + 4.3 + clock * cad * stride), .0, T, 1.0, look=.4 * glance(T, 3))
     # the front line flickers beyond the trees
     fl = max(0, sin(T * 9.1) * sin(T * 3.7)) ** 3
     m.uniforms.update(flash=.35 * fl, burst=(-12, 6, -38))
@@ -656,7 +657,7 @@ def s27(m, t, T):
                 if T - 53.55 > u / 1.25:
                     ring(m, V(x, y, -.5 + 7.5 * u), s * (.8 + 2.2 * u), .024 * (1 - u) + .004, "#fff3b8")
     p = V(1.9, 0, 1.0)
-    stand(m, T, sesci, p, -.5, "smile" if on > .5 else "deadpan", [lerp(p + V(-.45, 1.9, .5), p + V(-.45, 1.55, .5), on), p + V(.62, 2.75, .1)], turn=.15, nod=.16 * abs(sin(T * 7)) * on)
+    stand(m, T, sesci, p, -.5, "smile" if on > .5 else "deadpan", [lerp(p + V(-.45, 1.9, .5), p + V(-.45, 1.55, .5), on), p + V(.62, 2.75, .1)], turn=.15, nod=.10 * on)
     puff(m, p + V(-.55, 1.35, .62), (.5, .34, .3), "#4b5c3c", METAL, e=.15, ink=.03)
     a = lerp(-.7, .7, on)
     rod(m, p + V(-.55, 1.5, .62), p + V(-.55 + .22 * sin(a), 1.5 + .26 * cos(a), .62), .03, "#d8453a", RUB, .015, 7)
@@ -673,7 +674,7 @@ def s28(m, t, T):
 def sentries(m, T, scare):
     a, b = V(-1.25, 0, .15), V(1.15, 0, .15)
     sh = .05 * sin(T * 44) * scare
-    turn_ = .75 * sin(T * 3.3) * (1 - scare)
+    turn_ = .75 * glance(T, 2, .8) * (1 - scare)
     stand(m, T, nobetci, a, .1, "grit" if scare > .4 else "deadpan", [a + V(-.55, 1.5 + 1.2 * scare, .3), a + V(.45, 1.5 + 1.1 * scare, .4)], turn=.45 * scare + .3 * turn_, bank=sh, bob=-.10 * scare, id="n1")
     stand(m, T + 1.3, nobetci, b, -.1, "surprised" if scare > .25 else "deadpan", [b + V(-.45, 1.55 + 1.15 * scare, .4), b + V(.55, 1.5 + 1.1 * scare, .3)], turn=-.45 * scare, bank=-sh, bob=-.10 * scare, id="n2")
 
@@ -708,7 +709,7 @@ def s30(m, t, T):
     rod(m, cup - up * .12, cup + up * .14, .12, "#d8453a", METAL, .025, 13)
     for i in range(3):
         m.air.emit(cup + V(.04 * sin(T * 4 + i), .3 + .17 * i, 0), .08 + .05 * i, .28 - .07 * i, 2, i)
-    stand(m, T, sesci, p, -.1, "blink" if sip > .5 else "smile", [cup + V(-.05, 0, .08), p + V(.55, 1.45, .2)], nod=-.10 * sip + .08 * sin(T * 7), turn=-.12)
+    stand(m, T, sesci, p, -.1, "blink" if sip > .5 else "smile", [cup + V(-.05, 0, .08), p + V(.55, 1.45, .2)], nod=-.10 * sip, turn=-.12)
     m.uniforms.update(flash=.17, burst=(0, 3.0, 3.4))
 
 
@@ -728,7 +729,7 @@ def s31(m, t, T):
     key_ = V(1.05, 1.58, -.45)
     puff(m, key_, (.42, .10, .30), "#2a2529", METAL, e=.2, ink=.02)
     ball(m, key_ + V(0, .13 - .05 * tap, .05), (.08, .04, .08), "#d8453a", RUB, ink=.015, n=11, r=7)
-    h, H = stand(m, T, kaptan, p, .12, "talk", [g + V(0, -.2, .02), key_ + V(0, .22 - .05 * tap, .06)], turn=.30 * sin(T * 1.7), nod=.06)
+    h, H = stand(m, T, kaptan, p, .12, "talk", [g + V(0, -.2, .02), key_ + V(0, .22 - .05 * tap, .06)], turn=.30 * glance(T, 1), nod=.06)
     headphones(m, h, H, .60)
     for i in range(3):
         u = (T * 1.6 + i / 3) % 1
@@ -743,7 +744,7 @@ def s32(m, t, T):
     p = V(-.45, 0, -.2)
     g = p + V(.36, 2.12, .80)
     mic(m, g, roll(.35))
-    h, H = stand(m, T, kaptan, p, .15, "talk", [p + V(-.42, 2.66, .66), g + V(.08, -.2, .02)], turn=.42 * sin((T - 62.6) * 2.6) * (T < 64.0), nod=.10, lean=.10, bob=-.05)
+    h, H = stand(m, T, kaptan, p, .15, "talk", [p + V(-.42, 2.66, .66), g + V(.08, -.2, .02)], turn=.42 * glance(T - 62.6, 2, .7) * (1 - ease(63.8, 64.0, T)), nod=.10, lean=.10, bob=-.05)
     headphones(m, h, H, .60)
     # the whole "division": one man, two lids
     q = V(.88, 0, -1.0)
@@ -812,7 +813,7 @@ def s36(m, t, T):
     m.monocle_off = T > pop
     mood = "deadpan" if T < 70.2 else "surprised" if T > pop - .05 else "sad"
     h, H = stand(m, T, general, a, .06, mood, [a + V(-.5, 1.78, .95), lerp(a + V(.40, 1.78, 1.0), a + V(.78, 2.92, .16), hear * (1 - ease(71.6, 71.75, T)))], turn=-.35 * hear * (1 - ease(71.5, 71.7, T)), bank=.10 * hear + j)
-    stand(m, T, subay, b, -.2, "grit" if hear > .5 else "deadpan", [b + V(-.4, 1.9 + .8 * hear, .7), b + V(.45, 1.9 + .8 * hear, .6)], turn=.3 * sin(T * 5) * hear, bank=-j)
+    stand(m, T, subay, b, -.2, "grit" if hear > .5 else "deadpan", [b + V(-.4, 1.9 + .8 * hear, .7), b + V(.45, 1.9 + .8 * hear, .6)], turn=.3 * glance(T, 1, .6) * hear, bank=-j)
     if T > pop:
         u = T - pop
         q = h + V(.158 + .5 * u, -.02 + 2.2 * u - 5.5 * u * u, .55 + 1.6 * u)
@@ -873,11 +874,11 @@ def barrier(m, a):
 @shot("kopru", 75.54, "bridge", "front", (0, (-1.4, 2.4, .8), (1.8, 2.0, -11), 56, -1), (.45, (-.6, 2.1, -1.0), (3.4, 1.9, -11), 49, 0), (1, (1.7, 1.9, -4.4), (5.1, 1.6, -11), 43, 1), shadow=((0, 0, -6), 24))
 def s39(m, t, T):
     barrier(m, 1.05 + .12 * sin(T * 2.4))
-    goose(m, V(4.6, .02, -10.9), -.35, T, 1.35, look=.55 * sin(T * 1.9), beak=.12 * pulse(T, 77.4, 77.9))
+    goose(m, V(4.6, .02, -10.9), -.35, T, 1.35, look=.55 * glance(T, 0, .9), beak=.12 * pulse(T, 77.4, 77.9))
     # the sentry's helmet stayed behind
     q = V(4.6, .02, -10.9)
-    H = rot(-.35 + .55 * sin(T * 1.9))
-    turned(m, q + 1.35 * V(.02 * sin(T * 3), 1.62 + .02 * sin(T * 5), .44) + H @ V(0, -.02, -.02), .45 * np.array([.60, .655, .60, .57, .53, .40, .22, .001]), .45 * np.array([-.02, .02, .16, .30, .44, .575, .64, .66]), "#56626c", METAL, H @ tilt(-.1), .025, 25)
+    H = rot(-.35 + .55 * glance(T, 0, .9))
+    turned(m, q + 1.35 * V(0, 1.62, .44) + H @ V(0, -.02, -.02), .45 * np.array([.60, .655, .60, .57, .53, .40, .22, .001]), .45 * np.array([-.02, .02, .16, .30, .44, .575, .64, .66]), "#56626c", METAL, H @ tilt(-.1), .025, 25)
     for i in range(4):
         u = ((T - 75.5) * .33 + i * .29) % 1
         p = V(-4 + 11 * u, .3 + .5 * abs(sin(u * 9 + i)), -8.4 + i * 1.1)
@@ -972,22 +973,21 @@ def s43(m, t, T):
 def s44(m, t, T):
     u = ease(86.2, 86.85, T)
     p = V(-.62, 0, 0)
-    sway = .08 * sin(T * 2.6)
     q = V(.62 - .20 * u, lerp(0, 1.18, u), .12)
     crouch = -.45 * (1 - u)
     bare = T > 86.0
     m.bare = ("Asker",) if bare else ()
     mid = q + V(0, 1.45, 0)
-    stand(m, T, asker, p, .72, "blink", [mid + V(-.30, .15, .38), mid + V(.24, -.35, -.10)], bob=crouch, bank=sway, turn=-.12, nod=.05, id="baba")
+    stand(m, T, asker, p, .72, "blink", [mid + V(-.30, .15, .38), mid + V(.24, -.35, -.10)], bob=crouch, turn=-.12, nod=.05, id="baba")
     a = q
     s = .68
     feet = [(a + V(-.16, 0 if u < .05 else -.08, .10), None), (a + V(.16, 0 if u < .05 else .02, -.12), None)]
     grip = [a + (V(-.95, 2.55, .30)), a + (V(-.75, 2.45, .72))]
-    stand(m, T, cocuk, a, -.62, "laugh", grip, s, feet=feet, bank=.10 + sway, turn=.25, id="kiz")
+    stand(m, T, cocuk, a, -.62, "laugh", grip, s, feet=feet, bank=.10, turn=.25, id="kiz")
     def path(q):
         return V(-2.35 + .5 * ease(86.2, 86.85, q), 0, -1.6)
     k = path(T)
-    glide(m, T, kadin, path, ((86.2, 86.85, 3),), "blink", [k + V(-.2, 2.3, .55), k + V(.3, 2.3, .55)], twist=lambda q: .35, turn=.3, bank=.05 * sin(T * 2))
+    glide(m, T, kadin, path, ((86.2, 86.85, 3),), "blink", [k + V(-.2, 2.3, .55), k + V(.3, 2.3, .55)], twist=lambda q: .35, turn=.3)
     for i in range(6):
         v = ((T - 86.6) * .55 + i / 6) % 1
         if T > 86.6 + v / .55 * .5:
@@ -1014,7 +1014,7 @@ def s45(m, t, T):
         b = rot(.42) @ V(2.7 * sin(i * 2.1), .12, 3.9 * cos(i * 2.1))
         ball(m, b, .05 + .22 * u, "#8a6240", RUB, ink=.02, n=11, r=7)
     R = rot(.42) @ tilt(.10 + .15 * s) @ roll(.07 * s)
-    goose(m, c + R @ V(-.4, 3.55, .1), .35, T, 1.2, look=.35 * sin(T * 2), beak=.12 * pulse(T, 90.1, 90.5))
+    goose(m, c + R @ V(-.4, 3.55, .1), .35, T, 1.2, look=.35 * glance(T, 5), beak=.12 * pulse(T, 90.1, 90.5))
 
 
 def shadow_tank(m, p, s, t):
