@@ -15,3 +15,10 @@ fix it, and show the same frames before and after.
 ```
 The rim light did not change. Target: the rim edge at least 20 % brighter than the cheek beside it. Measure, fix, measure again.
 ```
+
+Compare the pace with the references:
+
+```
+Run engine rhythm on the film. Compare cuts, camera drift, caption height and loudness with docs/style.md. Name the three seconds
+that feel slowest or most confusing, fix them, and measure again.
+```

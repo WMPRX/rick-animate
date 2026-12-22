@@ -23,7 +23,7 @@ _STYLES = (
     "gown",
 )
 _EXPRESSIONS = ("neutral", "smile", "surprised", "squint", "determined", "blink", "sad",
-                "smug", "shock", "talk", "sick", "yuck")
+                "smug", "shock", "talk", "sick", "yuck", "panic")
 
 
 @dataclass(frozen=True)

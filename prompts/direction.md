@@ -7,3 +7,5 @@ one visible test for success. Stop after the brief.
 ```
 
 Example (the avalanche): start by the goggles, drop to the skis on "turn", race ahead of the snow, and by "hotel" we see the balconies.
+
+Add one line per shot: dominant colour, what is new for the viewer, how we leave it (cut, dive, dissolve, burst). See docs/style.md.

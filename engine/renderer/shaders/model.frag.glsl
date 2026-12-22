@@ -112,6 +112,14 @@ void main(){
         }
         return;
     }
+    if(k==111)discard;
+    if(k==110){                                       // see-through body, blended over the finished picture
+        float edge2=pow(1.-abs(dot(n,V)),1.6);
+        float scan=.5+.5*sin(P.y*34.-sec*3.);
+        color=vec4(mix(vec3(.10,.50,.62),vec3(.55,1.28,1.24),sat(edge2+seedValue)),
+                   seedValue>.5?.85:.13+.62*edge2+.05*scan);
+        return;
+    }
     float kicker=smoothstep(.04,.55,-sweep+.26*n.y);
     float line=kicker*(1.-smoothstep(.31+.078*storm,.47+.036*storm,nv));
     vec3 red=vec3(.954,.117,.174);

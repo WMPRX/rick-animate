@@ -5,4 +5,4 @@
 - **Son kare:** kırmızı kollu pompa, altyazının üstünde; film sonuna kadar sabit.
 - **Başarı ölçüsü:** 92,0'da pompa okunmaz, 92,5'te ilk bakışta okunur.
 
-Yeniden üretmek için: `python stories/kolera/film.py final 1080`, `python stories/kolera/sound.py`, `python stories/kolera/finish.py final`.
+Yeniden üretmek için: `python -m engine film stories/kolera --name Dogru-Aci`.

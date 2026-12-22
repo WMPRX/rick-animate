@@ -18,11 +18,14 @@ class Shot:
     fast: tuple = ()
     rush: tuple = ()
     rim: float = 1.0
+    caption: float = 0.696
     spline: object = field(init=False, repr=False)
 
     def __post_init__(self):
         if self.light not in SUNS or self.shadow[1] <= 0 or self.sd <= 0:
             raise ValueError(f"{self.name}: invalid light, shadow size or smoothing")
+        if not 0.1 <= self.caption <= 0.9:
+            raise ValueError(f"{self.name}: keep the caption between 0.1 and 0.9 of the height")
         rows = []
         for t, p, q, f, *b in self.keys:
             d = np.asarray(q) - p
@@ -52,6 +55,40 @@ def project(a):
         ]
     )
     return eye, basis, lens, proj @ view, focus
+
+
+def _gate(keys, at, point, facing, near, lead, fov, bank, side):
+    """Blend the shot's own camera path into a pose against the surface along one curve without corners."""
+    point, facing = np.asarray(point, float), unit(np.asarray(facing, float))
+    if near < 0.07 or lead <= 0.1:
+        raise ValueError("Use near of at least 0.07 and lead above 0.1 s")
+    rows = np.array([[t, *p, *q, f, b[0] if b else 0] for t, p, q, f, *b in keys], float)
+    if not np.any(side * (at - rows[:, 0]) >= lead - 1e-6):
+        raise ValueError(f"Keep at least one key {lead:g} s or more away from the cut")
+    end = np.array([*(point + facing * near), *(point - facing * 0.5), fov, bank])
+    curve = []
+    for u in np.linspace(0, 1, 25):
+        t = at - side * lead * (1 - u)
+        own = np.array([np.interp(t, rows[:, 0], x) for x in rows[:, 1:].T])
+        a = own + (end - own) * u**3 * (10 - 15 * u + 6 * u * u)
+        curve.append((t, tuple(a[:3]), tuple(a[3:6]), a[6], a[7]))
+    curve.append((at + side * 0.4, *curve[-1][1:]))
+    return [k for k in keys if side * (at - k[0]) > lead + 0.02], curve
+
+
+def dive(keys, at, point, facing, near=0.16, lead=0.8, fov=50, bank=0):
+    """End a shot by flying into a surface until its colour fills the picture at the cut.
+
+    point lies on the surface and facing points from it to the camera. lead is the length of the flight in seconds.
+    Pair with emerge() on a surface of the same colour."""
+    kept, curve = _gate(keys, at, point, facing, near, lead, fov, bank, 1)
+    return kept + curve
+
+
+def emerge(keys, at, point, facing, near=0.16, lead=0.8, fov=50, bank=0):
+    """Start a shot against a surface and pull back out of it. The mirror image of dive()."""
+    kept, curve = _gate(keys, at, point, facing, near, lead, fov, bank, -1)
+    return curve[::-1] + kept
 
 
 def metrics(shot, t):

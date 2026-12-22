@@ -13,3 +13,6 @@ Stop at the story.
 
 The eight beats: 1 crazy-but-smart action (0-3 s, a picture) · 2 "You see," + stakes · 3 the doubter's joke ·
 4 the smarter-looking rival · 5 escalation · 6 disaster on screen · 7 "Wait, what?" + everyday analogy · 8 callback.
+
+The five reference films share a tighter skeleton: strange action, ridicule, a repeated marker or counter, escalation, a "you see"
+explanation with a cutaway at 60-75 %, and the opening object with a new meaning. docs/style.md has the details.

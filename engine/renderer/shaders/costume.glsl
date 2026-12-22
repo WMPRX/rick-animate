@@ -114,7 +114,7 @@ vec3 sohoFace(vec2 p,vec3 c){
     vec2 q=vec2(abs(p.x),p.y);
     vec2 e=q-vec2(.150,-.012);
     vec2 g=vec2(gz.x*side,gz.y);
-    bool big=mood==2||mood==8;
+    bool big=mood==2||mood==8||mood==12;
     // brows
     float by=.128,sl=.0,cv=1.1;
     if(mood==1){by=.142;sl=-.04;}
@@ -125,6 +125,7 @@ vec3 sohoFace(vec2 p,vec3 c){
     if(mood==7){by=side>0.?.158:.098;sl=side>0.?-.08:.22;}
     if(mood==8){by=.192;sl=-.34;}
     if(mood==11){by=.092;sl=.34;cv=.1;}
+    if(mood==12){by=.172;sl=-.44;cv=.1;}
     float yb=e.y-by-sl*e.x+cv*sq(e.x);
     float th=.024*(1.-3.6*sq(e.x/.17));
     if(abs(e.x)<.085&&abs(yb)<th)c=I;
@@ -173,11 +174,13 @@ vec3 sohoFace(vec2 p,vec3 c){
         if(abs(u.y+.004-.32*u.x-2.*sq(u.x))<.0105&&u.x>-.06&&u.x<.096)c=L;
     }else if(mood==6){
         if(abs(u.y-.006+4.6*sq(u.x))<.0105&&abs(u.x)<.074)c=L;
+    }else if(mood==12){
+        if(abs(u.y+.012-.019*sin(u.x*74.+sec*5.))<.0115&&abs(u.x)<.086)c=L;
     }else if(mood==10||mood==11){
         if(abs(u.y+.004-.013*sin(u.x*62.))<.0105&&abs(u.x)<.084)c=L;
     }else if(abs(u.y+.004*cos(u.x*30.))<.0105&&abs(u.x)<(mood==4?.056:.047))c=L;
     // sweat and sickness
-    if(mood==8||mood==10){
+    if(mood==8||mood==10||mood==12){
         for(int i=0;i<3;i++){
             float f=float(i),ph=fract(sec*.55+f*.37);
             vec2 d=p-vec2(i==1?-.315:.27+.05*f,.23-.09*f-.12*ph);

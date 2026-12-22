@@ -47,7 +47,7 @@ scene = Scene(length=4.5, fps=30, shots=[shot], world=world, animate=animate,
 
 ## Timing and files
 
-- `Scene(length, shots, world, animate, cast=(), cues=(), fps=30, audio_start=0, music=1, signs=(), shader="")`. The renderer calls `world(m)` once, then `animate(m,t)` with a fresh mesh at each shutter sample. Add geometry in place. Use fixed seeds and functions of time so seeking works. Shutter samples can fall just outside a shot. `m.eye` and `m.shot` give the current camera position and shot name.
+- `Scene(length, shots, world, animate, cast=(), cues=(), fps=30, audio_start=0, music=1, signs=(), shader="", art=None, transitions=(), caption_words=1, caption_size=1)`. The renderer calls `world(m)` once, then `animate(m,t)` with a fresh mesh at each shutter sample. Add geometry in place. Use fixed seeds and functions of time so seeking works. Shutter samples can fall just outside a shot. `m.eye` and `m.shot` give the current camera position and shot name.
 - Use scene time for every shot, key, effect and cue, including a second shot. Set `audio_start` to the offset in the supplied MP3 and word list. For example, `examples/avalanche` uses 34.6. Local time 1.4 is narration time 36.0. `--shot flight` renders the 261-frame flight alone. The following `freeze` runs through narration time 44.933.
 - `words.json` is a list like `[{"w":"Hi!","s":0.1,"e":0.39}]` in recording seconds, ordered without overlaps. The caption pops at the nearest frame and can pair a short article with its noun. Fredoka Bold is bundled. The mixer pads short recordings and trims longer ones. Set `length` to cover the intended recording.
 - Use `python -m engine voices` and `python -m engine voice stories/trail --text script.txt --speed 1.0`. Optional `--voice ID` and `--model NAME` select the voice and model. The default model is `eleven_multilingual_v2`. Use `--audio recording.wav` to transcribe a recording instead. Optional `--text` then supplies spellings in transcript order and must match its word count. These voice commands use ElevenLabs and read `ELEVENLABS_API_KEY` from the environment or `./.env`. The voice command sends the script or recording to the service and replaces the two narration files. Local rendering needs no key.
@@ -57,9 +57,9 @@ scene = Scene(length=4.5, fps=30, shots=[shot], world=world, animate=animate,
 
 ## Camera and lights
 
-`Shot(name, start, keys, light="noon", shadow=((0,0,0),24), sd=.145, fast=(), rush=(), rim=1)` starts at the nearest frame. The first shot starts at zero. Each ends at the next cut or scene end. Use unique names and at least two increasing keys `(time, eye, aim, vertical_fov[, bank])`. Avoid looking exactly straight up or down. A static shot repeats the same view at two times. The focus distance follows the aim point.
+`Shot(name, start, keys, light="noon", shadow=((0,0,0),24), sd=.145, fast=(), rush=(), rim=1, caption=.696)` starts at the nearest frame. The first shot starts at zero. Each ends at the next cut or scene end. Use unique names and at least two increasing keys `(time, eye, aim, vertical_fov[, bank])`. Avoid looking exactly straight up or down. A static shot repeats the same view at two times. The focus distance follows the aim point.
 
-The spline smooths position, direction, focus, lens and bank with a Gaussian of width `sd` seconds. Put extra keys beyond cuts to keep moving through them. `fast=((1,2),)` increases shutter samples over a fast move. `rush=((1.3,1.6),)` uses the highest count. `shadow=(center, half_extent)` sizes the static sun projection. A second map follows the focus. `light` selects `dawn`, `noon`, `dusk`, `night` or `alpine`. The sky and rim follow the lighting. `rim=0` disables the character edge light.
+The spline smooths position, direction, focus, lens and bank with a Gaussian of width `sd` seconds. Put extra keys beyond cuts to keep moving through them. `fast=((1,2),)` increases shutter samples over a fast move. `rush=((1.3,1.6),)` uses the highest count. `shadow=(center, half_extent)` sizes the static sun projection. A second map follows the focus. `light` selects `dawn`, `noon`, `dusk`, `night`, `alpine`, `morning`, `sunset`, `moonlit` or `parlor`. The sky and rim follow the lighting. `rim=0` disables the character edge light.
 
 ~~~python
 from engine.camera import project, metrics
@@ -212,6 +212,55 @@ caption(np.zeros_like(image), 1., words)
 `engine.voice` provides `bool(key())` for presence, `voices()` for ID/name pairs, `synthesize(story, "Hello!", voice_id, "eleven_multilingual_v2", 1.0)` and `transcribe(story, Path("take.mp3"))`. Never print the key. See the ElevenLabs [timestamped speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps) and [transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) references.
 
 
-## Reference performance and captions
+## Toon style
 
-For the İnce Buz edition, see [performance](../docs/motion.md) and [direction](../docs/references.md). Pass `caption_words=3` to Scene to display groups of one to three words. This setting affects the renderer only. Retain original word timestamps for voice and motion. The default value of 1 keeps the existing caption behavior.
+`examples/toon/scene.py` uses everything below. See [the style guide](../docs/style.md) for when to use it.
+
+~~~python
+from engine.camera import Shot, dive, emerge
+from engine.toon import TONES, Atlas, B, act, card, counter, curtain, look, room, shader, stride, who, xray
+from engine.transitions import Transition
+
+cook = who("Cook", "apron", body, trim, hair_colour, hat_colour, tie, hat="mob", hair="short", beard="walrus", gear="glasses", w=.46, L=1.22)
+art = Atlas(2048); art.plate("shop", "FIRIN", "#74242c", "#fadea0"); art.digits()
+
+def animate(m, t):
+    look(m, mist=(.2,.3,.6,.3), grade=(1,.97,.92,.3), lamp=(0,4,-3,1.), ink=2.2)
+    at, head, H = act(m, t, cook, V(0,0,0), .2, "panic", [(-.7,2.7,.3), None], gaze=(1,0))
+    stride(m, t, cook, V(-4,0,-1), pi/2)
+    with xray(m):
+        B(m, (2,1,0), (1,2,1), 80, TONES["wood"])
+    counter(m, V(0,4,-3), art, 9.4, places=2)
+
+scene = Scene(..., cast=(cook.spec,), shader=shader(), art=art.image, caption_words=2, caption_size=.8,
+              transitions=(Transition("burst", 3.2), Transition("dissolve", 5.)))
+~~~
+
+- `who(name, style, body, trim, hair, hat, tie, skin, hat=, hair=, beard=, gear=, w=, L=, size=)`. Styles include `coat`, `apron` and the original ones. `w` is torso half-width, `L` its length. Hats `top bowler flat mob scarf veil`, hair `receding short bun tufts wig`, beards `chops handle walrus full goat stub`, gear `monocle glasses shades chain`. A wrong name raises an error that lists the choices.
+- `act(m, t, who, p, yaw, mood, hands, turn, nod, lean, bank, bob, feet, gaze, scale, id, idle, sit, twist, legs)` takes hand targets in the body's own axes and returns `(local_to_world, head, head_basis)`. `stride` walks from a fixed origin with planted feet.
+- Expressions now include `smug`, `shock`, `talk`, `sick`, `yuck` and `panic`.
+- Toon materials are 80–104. Material 80 takes a tone index from `TONES`. `B(m, centre, size, material, seed, R)` draws an inked box. 90 cobbles, 91 brick, 92 dressed stone, 93 planks, 94 window (0 dark, 1 lit), 95 artwork, 96 wallpaper over panelling, 97 chequered floor, 99 liquid, 100 slate, 101 copper, 102 flames, 103 carved panelling. Use 120–139 for surfaces in `shader(extra)`.
+- `room(..., front=False)` leaves the near side open for a facade. Surfaces that share a plane flicker, so keep street and floor side by side or a little apart.
+- `Atlas.plate(name, text, paper, ink, w, h)` letters a sign, `add(name, image)` adds a picture and `digits()` prepares `counter`. Add tall pictures first.
+- `xray(m)` turns what is drawn inside it into see-through glass. Draw the contents outside the block.
+- `Scene(transitions=(Transition(kind, at, frames=0, paper, ink, centre), ...))`. `dissolve` is centred on the cut nearest `at` and fails if there is none within reach. `burst`, `stencil` and `flash` start on `at`.
+- `dive(keys, at, point, facing, near=.16, lead=.8)` ends a shot against a surface and `emerge` starts the next one from it. Give the shot's own keys through the cut and use `sd` of about .06. `point` is on the surface, `facing` points at the camera. Aim at plain cloth of the same colour in both shots.
+- `Shot(caption=.696)` places the caption centre for that shot. `Scene(caption_size=1)` scales the lettering. `caption_words=1` to `3` sets the group size. The word clock does not change.
+
+## Whole film, sound stage and rhythm
+
+~~~sh
+python -m engine film stories/trail --width 540 --name draft   # pictures on several processes, sound, checked file
+python -m engine film stories/trail --span 12 20 --name part    # silent excerpt
+python -m engine rhythm any-video.mp4 --out reports             # cuts, camera, captions, loudness and a half-second sheet
+~~~
+
+`film` runs the story's `sound.py` if it exists. That script must write `out/mix.wav`. Otherwise it mixes `cues` as before. `scene.py` is loaded once per process, so keep expensive drawing in a cache.
+
+`engine.audio.studio.studio(length, seed)` returns instruments (`pizz bass bell reed tuba strings timp brush`), `section(start, end, chords, beats, groove, v, tune, voice)` with grooves `waltz sneak oompah drive`, foley (`whoosh metal wood boom step creak water bubble ha laugh gasp fog ambience`) and `mixdown(voice, out)`. Levels are linear and the voice ducks the music.
+
+`rhythm` finds hard cuts only. Dissolves and dives are left out, so also count by eye. Caption detection looks for white letters with a dark outline in the lower part.
+
+## Reference performance
+
+See [performance](../docs/motion.md) for tool, clue and reaction actions and [direction](../docs/references.md) for the five films.

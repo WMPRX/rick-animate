@@ -5,6 +5,7 @@ from .camera import Shot
 from .characters import CharacterSpec
 from .core import Mesh
 from .effects import Air
+from .transitions import boundary
 
 
 @dataclass
@@ -22,10 +23,14 @@ class Scene:
     shader: str = ""
     caption_words: int = 1
     art: object = None
+    transitions: tuple = ()
+    caption_size: float = 1.0
 
     def __post_init__(self):
         if self.caption_words not in (1, 2, 3):
             raise ValueError("caption_words must be 1, 2 or 3")
+        if not 0.5 <= self.caption_size <= 1.5:
+            raise ValueError("caption_size must be between 0.5 and 1.5")
         if self.fps != 30 or self.audio_start < 0:
             raise ValueError("Use 30 fps and a nonnegative audio_start")
         starts = [round(x.start * self.fps) for x in self.shots] + [round(self.length * self.fps)]
@@ -35,6 +40,11 @@ class Scene:
             set(x.name for x in self.cast)
         ) != len(self.cast):
             raise ValueError("Give each shot and cast member a unique name")
+        for tr in self.transitions:
+            if tr.at >= self.length:
+                raise ValueError("Transitions must start before the scene ends")
+            if tr.kind == "dissolve":
+                boundary(self, tr)
 
     def frames(self, name=None):
         end = round(self.length * self.fps)

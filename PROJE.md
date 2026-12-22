@@ -37,7 +37,7 @@ https://github.com/WMPRX/animation-engine — 6f31782
 Motor bu proje için değiştirildi. Değişiklikler EGL ile çevrimdışı görüntüleme, örnekleme, gölge ve kenar ışığı, kostüm, ayakkabı, karakter geometrisi, ses sentezi, HTTP istemcisi ve altyazı düzenlemelerini içerir. Özgün lisans ve bildirimler LICENSE, NOTICE ve engine/fonts/OFL.txt dosyalarında bulunur.
 
 ## Kapaklar ve stil tercihi
-Codex ve Claude için proje içindeki animation-engine becerileri İnce Buz'un görsel tarzını kullanır. Kapaklar için aynı sahneye ait kamera ve başlıklar stories/buz/covers.json dosyasındadır. Proje dizininde etkin Python ortamıyla çalıştırın.
+Yeni filmlerin varsayılan görünümü artık docs/style.md dosyasındaki toon tarzıdır. İnce Buz istendiğinde bu projedeki kaynaklar kullanılır. Kapaklar için aynı sahneye ait kamera ve başlıklar stories/buz/covers.json dosyasındadır. Proje dizininde etkin Python ortamıyla çalıştırın.
 
 ```bash
 python -m engine.covers stories/buz --draft
@@ -48,7 +48,7 @@ INNER=1620 python -m engine.covers stories/buz
 
 ## Hareket modülü
 
-Karakter hareketlerinin varsayılan referansı da İnce Buz'dur. Bu tercihi kökteki ve iki kayıt klasöründeki SKILL.md dosyalarına ekledik. Yeni sahneler için örnekleri docs/motion.md ve examples/motion/scene.py dosyalarında bulabilirsiniz. Hareketler engine/animation/motion.py içindedir. Karakter özellikleri veya zamanlama değiştiğinde kütüphane yeniden kullanılabilir.
+Karakter hareketlerinin temel kitaplığı İnce Buz için yazıldı ve yeni filmlerde de geçerlidir. Bu tercihi kökteki ve iki kayıt klasöründeki SKILL.md dosyalarına ekledik. Yeni sahneler için örnekleri docs/motion.md ve examples/motion/scene.py dosyalarında bulabilirsiniz. Hareketler engine/animation/motion.py içindedir. Karakter özellikleri veya zamanlama değiştiğinde kütüphane yeniden kullanılabilir.
 
 Yürüyüş, koşu, kalabalık tepkileri, suya düşüş, yüzüstü yatış, sürünme, uzanma, iple çekme ve yuvarlanma aynı üç boyutlu gövde ve eklem yapısını kullanır. Özgün 92 saniyelik video dosyası değişmedi.
 
