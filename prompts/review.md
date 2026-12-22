@@ -1,7 +1,7 @@
 # 5 · Review and fix
 
 ```
-Use the animation-engine skill. Make a contact sheet of stories/<name>/out/draft.mp4, one frame per second. Compare it with the
+Use the mak-animate skill. Make a contact sheet of stories/<name>/out/draft.mp4, one frame per second. Compare it with the
 narration and tell me where the picture stops keeping up with the story: the time, what should change, what must stay fixed,
 and the frames to compare.
 ```

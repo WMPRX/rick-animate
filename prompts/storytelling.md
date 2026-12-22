@@ -3,7 +3,7 @@
 Paste into Claude Code or Codex, change the fact and the idea:
 
 ```
-Use the animation-engine skill. Here is a fact I checked: <a real, surprising fact>.
+Use the mak-animate skill. Here is a fact I checked: <a real, surprising fact>.
 Write an original comedy Short about it with the eight beats: a crazy action that is secretly smart, "You see," and the stakes,
 a doubter with a joke line, a rival who looks smarter, escalation in 2-3 pictures, the disaster hits the rival on screen,
 "Wait, what?" and the real mechanism explained with an everyday object, and a last line that calls back to the start.

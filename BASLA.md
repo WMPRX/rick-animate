@@ -1,4 +1,4 @@
-# Animation Engine v3 · Türkçe başlangıç
+# mak-animate v3 · Türkçe başlangıç
 
 Dikey, 3B, mürekkep konturlu çizgi animasyon Shorts filmleri üretir. Görünüm ve kurgu dili beş referans videonun kare kare ölçülmesinden ve bu depoda üretilen **Doğru Açı** filminden gelir. Uygulama sırasında kaynak videolar gerekmez.
 
@@ -15,7 +15,7 @@ Dikey, 3B, mürekkep konturlu çizgi animasyon Shorts filmleri üretir. Görün�
 
 ## Kurulum
 
-ZIP’i kalıcı bir klasöre açın. İçindeki **animation-engine** klasörünü çalışma klasörü yapın. Python 3.10 veya daha yeni bir sürüm ve OpenGL 3.3 gerekir. İlk kurulumda paketlerin indirilmesi için internet bağlantısı gerekir.
+ZIP’i kalıcı bir klasöre açın. İçinden çıkan klasörü çalışma klasörü yapın. Python 3.10 veya daha yeni bir sürüm ve OpenGL 3.3 gerekir. İlk kurulumda paketlerin indirilmesi için internet bağlantısı gerekir.
 
 | Sistem | Proje klasöründe çalıştırılacak komut |
 | --- | --- |
@@ -26,7 +26,7 @@ Kurucu .venv ortamını oluşturur ve kullanıcı dizinindeki Codex ile Claude C
 
 Yeni oturumda Codex’e ya da Claude Code'a aşağıdaki gibi bir istek verin.
 
-> animation-engine becerisini kullan. Aşağıdaki metinden dikey bir Short hazırla. İlk üç saniyede garip bir eylem göster. Tekrar eden bir sayaç kullan, açıklamayı kesitle yap, sonunda ilk eşyaya dön. Önce en zor planı göster.
+> mak-animate becerisini kullan. Aşağıdaki metinden dikey bir Short hazırla. İlk üç saniyede garip bir eylem göster. Tekrar eden bir sayaç kullan, açıklamayı kesitle yap, sonunda ilk eşyaya dön. Önce en zor planı göster.
 
 ## Yerel deneme
 

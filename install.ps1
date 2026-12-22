@@ -35,21 +35,34 @@ $envFile = Join-Path $root '.env'
 if (-not (Test-Path $envFile)) { Copy-Item (Join-Path $root '.env.example') $envFile }
 
 # 4. Register the skill for Claude Code and Codex
-$src = Join-Path $root '.claude\skills\animation-engine'
+$src = Join-Path $root '.claude\skills\mak-animate'
 $skillHome = if ($env:ANIMATION_SKILL_HOME) { $env:ANIMATION_SKILL_HOME } else { $HOME }
 $claudeHome = if ($env:CLAUDE_CONFIG_DIR -and -not $env:ANIMATION_SKILL_HOME) { $env:CLAUDE_CONFIG_DIR } else { "$skillHome\.claude" }
 foreach ($base in @("$claudeHome\skills", "$skillHome\.agents\skills")) {
-    $dst = Join-Path $base 'animation-engine'
+    $dst = Join-Path $base 'mak-animate'
     New-Item -ItemType Directory -Force $dst | Out-Null
-    if ($dst -eq (Join-Path $root ".agents\skills\animation-engine") -or $src -eq $dst) { continue }
+    if ($dst -eq (Join-Path $root ".agents\skills\mak-animate") -or $src -eq $dst) { continue }
     Copy-Item (Join-Path $src 'SKILL.md') $dst -Force
     [IO.File]::WriteAllText((Join-Path $dst 'engine-root.txt'), "$root`n$venvPy`n")
     Write-Host "OK    skill registered: $dst"
+    # Former name: retire the copy this folder installed
+    $old = Join-Path $base 'animation-engine'
+    $mark = Join-Path $old 'engine-root.txt'
+    if ((Test-Path $mark) -and (@(Get-Content $mark)[0] -eq $root)) {
+        $keep = Join-Path $root ".cache\old-skill\$(Split-Path (Split-Path $base) -Leaf)"
+        New-Item -ItemType Directory -Force $keep | Out-Null
+        foreach ($name in @('SKILL.md', 'engine-root.txt')) {
+            $file = Join-Path $old $name
+            if (Test-Path $file) { Move-Item $file $keep -Force }
+        }
+        if (-not (Get-ChildItem $old -Force)) { Remove-Item $old }
+        Write-Host "OK    old name animation-engine retired, copy kept in $keep"
+    }
 }
 
 # 5. Setup check (Python, GPU, FFmpeg, ElevenLabs key)
 & $venvPy -m engine doctor
 $code = $LASTEXITCODE
 Write-Host ''
-Write-Host 'Next: in Claude Code type /animation-engine   |   in Codex say: use the animation-engine skill'
+Write-Host 'Next: in Claude Code type /mak-animate   |   in Codex say: use the mak-animate skill'
 exit $code

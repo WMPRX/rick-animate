@@ -1,7 +1,7 @@
 # 2 · Voice and word times
 
 ```
-Use the animation-engine skill. Make the voice for stories/<name>/script.txt with ElevenLabs (voice <name or id>) and get the
+Use the mak-animate skill. Make the voice for stories/<name>/script.txt with ElevenLabs (voice <name or id>) and get the
 word timestamps in the same call. Save words.json with each word, its start and its end. Check for missing or overlapping words
 and show me the times of "<key word>" and "<other key word>". Then the voice is locked.
 ```

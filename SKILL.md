@@ -1,9 +1,9 @@
 ---
-name: animation-engine
-description: NoCodeHack animation engine in the toon style of five measured reference films, Doğru Açı and İnce Buz. Makes animated 9:16 Shorts (toon bean characters, moving 3D camera, ink outline, motion blur, snow and powder effects, captions on the word times, sound) from a story, with Python and ModernGL. One agent does both jobs, director and developer. Use when the user types /animation-engine, says "use the animation-engine skill", or asks to install, check, write, voice, direct, render, review or fix an animated Short with this engine, to direct Turkish reference-based animation, stage prop interactions, animate characters and crowds (karakter hareketleri), or to make matching Shorts covers or thumbnails (kapak görselleri).
+name: mak-animate
+description: NoCodeHack animation engine in the toon style of five measured reference films, Doğru Açı and İnce Buz. Makes animated 9:16 Shorts (toon bean characters, moving 3D camera, ink outline, motion blur, snow and powder effects, captions on the word times, sound) from a story, with Python and ModernGL. One agent does both jobs, director and developer. Use when the user types /mak-animate, says "use the mak-animate skill", or asks to install, check, write, voice, direct, render, review or fix an animated Short with this engine, to direct Turkish reference-based animation, stage prop interactions, animate characters and crowds (karakter hareketleri), or to make matching Shorts covers or thumbnails (kapak görselleri).
 ---
 
-# NoCodeHack animation engine
+# mak-animate · NoCodeHack animation engine
 
 You make animated Shorts in code. You do both jobs yourself: the **director** (story, voice, camera brief, review) and the
 **developer** (scene code, renders, fixes). One agent is enough. Talk to the user in short plain sentences.
@@ -58,15 +58,15 @@ For a cover request, go directly to the existing scene. Leave the video and voic
 
 ## 0. Find the engine (every session)
 - Read `engine-root.txt` next to this SKILL.md. Line 1 = engine root, line 2 = the Python to use. Call them ROOT and PY.
-- Without a pointer, if this file is next to the `engine/` directory, its folder is ROOT. In a project skill folder such as `.agents/skills/animation-engine` or `.claude/skills/animation-engine`, ROOT is three levels above this file. PY is `<ROOT>/.venv/Scripts/python.exe` (Windows) or `<ROOT>/.venv/bin/python`.
-- Verify that `engine/toon/__init__.py`, `engine/animation/performance.py` and `docs/style.md` exist. If the folder moved, locate the extracted animation-engine package and refresh its installer pointer. A standalone SKILL.md requires the matching package.
+- Without a pointer, if this file is next to the `engine/` directory, its folder is ROOT. In a project skill folder such as `.agents/skills/mak-animate` or `.claude/skills/mak-animate`, ROOT is three levels above this file. PY is `<ROOT>/.venv/Scripts/python.exe` (Windows) or `<ROOT>/.venv/bin/python`.
+- Verify that `engine/toon/__init__.py`, `engine/animation/performance.py` and `docs/style.md` exist. If the folder moved, locate the extracted mak-animate package and refresh its installer pointer. A standalone SKILL.md requires the matching package.
 - Every command below is `PY -m engine ...` run with the working directory = ROOT. Story folders can live anywhere; pass their path.
   Use the user's current project folder: `./stories/<name>/`.
 
 ## 1. Install and check (first run, or when the user says "check my setup")
 1. In ROOT: Windows `powershell -ExecutionPolicy Bypass -File install.ps1`, macOS/Linux `bash install.sh`.
    It makes `.venv`, installs `requirements.txt`, runs the setup check and registers this skill for Claude Code
-   (`~/.claude/skills/animation-engine`) and Codex (`~/.agents/skills/animation-engine`).
+   (`~/.claude/skills/mak-animate`) and Codex (`~/.agents/skills/mak-animate`).
 2. Read the `doctor` table it prints and tell the user, one line each: Python, GPU (name), FFmpeg, ElevenLabs key.
    A FAIL line: explain the fix in plain words (docs/troubleshooting.md) and stop until it passes. The key is only a warning.
 3. For a setup-only request stop after the check. For a quick-test request, run
@@ -74,7 +74,7 @@ For a cover request, go directly to the existing scene. Leave the video and voic
    `PY -m engine render examples/quick-test --quality draft`. Run
    `PY -m engine sheet examples/quick-test/out/draft.mp4`, inspect the sheet and run
    `PY -m engine check examples/quick-test --video examples/quick-test/out/draft.mp4`. Report failures and the full output path.
-4. Tell them: in Claude Code type `/animation-engine`, in Codex say "use the animation-engine skill" (a new Claude Code session
+4. Tell them: in Claude Code type `/mak-animate`, in Codex say "use the mak-animate skill" (a new Claude Code session
    may be needed before the slash command shows up).
 
 ## 2. Direct a new Short
