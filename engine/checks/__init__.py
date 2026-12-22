@@ -6,6 +6,7 @@ import cv2 as cv
 import numpy as np
 from scipy.spatial import cKDTree
 
+from .sway import follow, swaying
 from ..camera import metrics, project
 from ..review import decode
 
@@ -84,13 +85,15 @@ def _screen(points, vp):
     return clip[:, :2] / np.maximum(0.001, clip[:, 3:]) * [540, 960]
 
 
-def _contacts(scene, shot, frames):
+def _contacts(scene, shot, frames, tracks=None):
     fixed = {}
     rows = []
     for f in frames:
         t = f / scene.fps
         eye, B, _, vp, _ = project(shot.spline(t))
         m = scene.geometry(t, eye, shot)
+        if tracks is not None:
+            follow(tracks, f, m.heads)
         for actor, side, plant, heel, toe in m.contacts:
             key = (actor, side, plant)
             if key not in fixed or f > fixed[key][0] + 1:
@@ -146,7 +149,7 @@ def check(renderer, dest, video=None):
     finally:
         if cap is not None:
             cap.release()
-    data["camera"] = {}
+    data["camera"], data["sway"] = {}, {}
     rows = []
     for shot in scene.shots:
         times = scene.frames(shot.name)
@@ -161,7 +164,13 @@ def check(renderer, dest, video=None):
             f"v {v['speed']:.2f} a {v['acceleration']:.2f} jerk {v['jerk']:.2f} rotation {v['rotation_step_degrees']:.3f} deg/frame, isolated {jerk:.3f}% / {angle:.4f} deg",
         )
         data["camera"][shot.name] = v
-        rows.extend(_contacts(scene, shot, times))
+        tracks = {}
+        rows.extend(_contacts(scene, shot, times, tracks))
+        slow = {f"{name} {k}": found for (name, k), t in tracks.items() if (found := swaying(t, scene.fps))}
+        text = "; ".join(f"{who}: " + ", ".join(f"{s} {a:g} every {p:g}s" for s, a, p in found) for who, found in slow.items())
+        data["sway"][shot.name] = dict(
+            heads=slow, passed=_report("sway", shot.name, shot.rocking or not slow, text or f"{len(tracks)} heads come to rest")
+        )
     peak = max((max(x["heel_px"], x["toe_px"]) for x in rows), default=0.0)
     held = sum(x["held"] for x in rows)
     ok = _report(
@@ -173,7 +182,7 @@ def check(renderer, dest, video=None):
     data["feet"] = dict(max_px=peak, samples=len(rows), held=held, passed=ok)
     _save(dest / "feet.json", dict(**data["feet"], contacts=rows))
     data["passed"] = ok and all(
-        r["passed"] for group in ("head", "rim", "camera") for r in data[group].values()
+        r["passed"] for group in ("head", "rim", "camera", "sway") for r in data[group].values()
     )
     _save(dest / "checks.json", data)
     return data

@@ -76,6 +76,7 @@ def head_form():
 
 
 def _skull(m, head, H, who, spec, slot):
+    m.heads.append([spec.name, np.array(head, float), np.array(H, float), False])
     q, uv, cheek = head_form()
     view = H.T @ unit(m.eye - head)
     across = unit(V(view[2], 0, -view[0]))
@@ -199,14 +200,15 @@ def pose(
     A = rot(yaw)
     B = A @ roll(bank) @ tilt(lean)
     phase = min(who, 13)
-    H = A @ rot(turn) @ roll(bank * 1.1 + 0.043 * sin(t * 4 + phase)) @ tilt(nod)
+    H = A @ rot(turn) @ roll(bank * 1.1) @ tilt(nod)
     L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
     w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
-    hip = o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
+    hip = o + A @ V(0, L + bob, 0)
     head = hip + B @ V(0, 1.49, 0.082)
     m.shape(
         hip,
-        w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
+        # Only the chest breathes. The head holds still unless the caller moves it.
+        w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01 + 0.014 * sin(t * 2.3 + phase), 0.934, 0.87, 0.61, 0.001),
         [0, 0.003, 0.026, 0.067, 0.25, 0.53, 0.9, 1.02, 1.1, 1.136],
         5,
         slot,
@@ -215,6 +217,7 @@ def pose(
         0.84,
     )
     _skull(m, head, H, who, spec, slot)
+    m.heads[-1][3] = feet is not None
 
     _costume(m, t, hip, B, head, H, who, slot)
 

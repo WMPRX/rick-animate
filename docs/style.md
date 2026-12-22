@@ -28,6 +28,7 @@ Hedef olarak kullan:
 - Kalın koyu mürekkep kontur, baş genişliğinin %3–4'ü. Gölge sert kenarlı ve morumsu. Yüzde hilal biçiminde durur.
 - Gözler nokta veya kısa çizgi, kaşlar çok konuşkan, ağız küçücük. Büyük duygu için yüz tamamen değişir: `shock`, `panic`, `smug`, `yuck`.
 - Her kişiyi **tek bir silüet işareti** ayırır: bir şapka, bir bıyık, bir gözlük. Kalabalıkta aynı gövde kullanılır, şapka ve bıyık değişir.
+- **Kafa boşuna sallanmaz.** Bekleyen kişinin kafası sabit durur, yalnızca göğsü nefes alır. Kafa bir nedenle döner, 0,2 saniyede yerine varır ve durur. Bunun için `glance(t, .16, 1.2, seed=i)` kullan, sürekli `sin(t)` kullanma.
 - Bakış yönü oyunculuğun yarısıdır. `gaze=(x, y)` ile önce gözü, sonra başı, en son elleri oynat.
 
 ```python

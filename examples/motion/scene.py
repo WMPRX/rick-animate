@@ -3,7 +3,7 @@ from pathlib import Path
 import runpy
 from math import pi, sin
 
-from engine.animation import motion
+from engine.animation import glance, motion
 from engine.camera import Shot
 from engine.core import V, ease, lerp
 from engine.scene import Scene
@@ -15,7 +15,7 @@ detail, hole = buz["detail"], buz["hole"]
 def animate(m,t):
     buz["ambient"](m,t)
     if t < 2:
-        motion.walk(m,t,a,V(0,0,-5.4),stride=.76,cadence=2.25,turn=.23*sin(t*3),wave=.6*ease(.6,1.3,t))
+        motion.walk(m,t,a,V(0,0,-5.4),stride=.76,cadence=2.25,turn=glance(t,.23,.7),wave=.6*ease(.6,1.3,t))
     elif t < 4:
         motion.run(m,t-2,b,V(0,0,-6.3),expression="determined")
     elif t < 5.5:
@@ -49,7 +49,7 @@ def animate(m,t):
                              mood="squint" if s<2.25 else "smile")
 
 def shot(name,start,end,p,q,r,s,fov):
-    return Shot(name,start,[(start,p,q,fov),(end,r,s,fov)],light="dawn",rim=1.09)
+    return Shot(name,start,[(start,p,q,fov),(end,r,s,fov)],light="dawn",rim=1.09,rocking=name in ("fall","pull","roll"))
 
 shots=[
  shot("walk",0,2,(1,2.1,.82),(0,1.66,-5.4),(.35,1.91,4.25),(0,1.66,-1.98),49),

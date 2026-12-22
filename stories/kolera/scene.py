@@ -7,6 +7,7 @@ from math import cos, sin, pi
 from dataclasses import replace
 import numpy as np
 from engine.scene import Scene
+from engine.animation import glance
 from engine.camera import Shot, project
 from engine.core import V, up, eye3, rot, tilt, roll, align, unit, ease, lerp, sat, lathe
 from art import atlas, uv
@@ -86,7 +87,7 @@ def crowd(m, t, rows):
 
 def laugh(t, ph, amp=1.):
     b = abs(sin(t * 9.5 + ph))
-    return dict(bob=-.05 * b * amp, lean=.10 + .10 * b * amp, nod=-.16 + .14 * b, bank=.05 * sin(t * 5 + ph))
+    return dict(bob=-.05 * b * amp, lean=.10 + .10 * b * amp, nod=-.16 + .14 * b, bank=.05 * sin(ph * 2.4))
 
 
 NOSE = (.035, 2.735, .68)
@@ -189,7 +190,7 @@ def _(m, t):
     pump(m, PUMP, PYAW)
     bucket(m, PUMP + V(-.45, .08, .75))
     for w, x, z, y, md in ((b2, .9, -3.7, .9, "surprised"), (baker, 3.9, -4.4, -.5, "surprised"), (kid, 1.5, -.9, 2.8, "surprised")):
-        act(m, t, w, V(x, 0, z), y, md, turn=.1 * sin(t * 2))
+        act(m, t, w, V(x, 0, z), y, md, turn=glance(t, .16, 1.1, x))
 
 
 def lying_lever(m, hand, a, b=0.):
@@ -280,7 +281,7 @@ def _(m, t):
 def _(m, t):
     n = .30 * max(0, sin((t - 15.6) * 2 * pi * 1.05)) * (t > 15.6)
     for i, (w, x) in enumerate(((sci1, -2.7), (sci2, -1.0), (prof, .75), (gent, 2.4))):
-        act(m, t, w, HALL + V(x, 0, 4.95), pi + .05 * (i - 1.5), "smug" if i % 2 else "blink", [(-.28, 1.78, .45), (.28, 1.72, .45)], nod=n - .05, turn=.05 * sin(t + i))
+        act(m, t, w, HALL + V(x, 0, 4.95), pi + .05 * (i - 1.5), "smug" if i % 2 else "blink", [(-.28, 1.78, .45), (.28, 1.72, .45)], nod=n - .05, turn=.05 * sin(i * 2))
     for i, x in enumerate((-2.2, .6, 2.2)):
         card(m, HALL + V(x, 1.525, 2.6), .7, .85, "letter", rot(.2 * i - .1) @ tilt(-pi / 2))
     candle(m, HALL + V(-.4, 1.51, 3.0), t)
@@ -301,9 +302,9 @@ def _(m, t):
     u = t - 19.08
     ghost(m, V(.2 + .35 * sin(u * 1.6), 4.0 + .15 * sin(u * 3), -5.6 + 1.35 * u), 1.45 + .10 * u, t)
     s = ease(19.5, 19.9, t)
-    act(m, t, wash, V(-1.25 - .15 * u, 0, 1.2), .35 + 2.2 * (1 - s), "yuck" if s > .4 else "shock", [(-.38, 1.8, .4), NOSE if s > .4 else (.5, 2.3, .4)], lean=-.10 * s, bank=.06 * sin(t * 9))
+    act(m, t, wash, V(-1.25 - .15 * u, 0, 1.2), .35 + 2.2 * (1 - s), "yuck" if s > .4 else "shock", [(-.38, 1.8, .4), NOSE if s > .4 else (.5, 2.3, .4)], lean=-.10 * s, bank=.05)
     s = ease(19.75, 20.15, t)
-    act(m, t, flat, V(1.35 + .15 * u, 0, .9), -.4 - 2.2 * (1 - s), "yuck" if s > .4 else "surprised", [(-.42, 1.4, .2), NOSE] if s > .4 else None, bank=-.05 * sin(t * 8), lean=-.08 * s)
+    act(m, t, flat, V(1.35 + .15 * u, 0, .9), -.4 - 2.2 * (1 - s), "yuck" if s > .4 else "surprised", [(-.42, 1.4, .2), NOSE] if s > .4 else None, bank=-.05, lean=-.08 * s)
     act(m, t, kid, V(.15, 0, 1.0 + .3 * u), .1, "yuck", [None, (.03, 2.74, .68)], bob=.05 * abs(sin(t * 10)))
     miasma(m, V(0, .8, -1), (10, 1.8, 11), t, 54, .44, r=1.25)
 
@@ -313,7 +314,7 @@ def _(m, t):
     u = t - 21.75
     sw = 1.05 * sin(u * 4.4)
     cough = max(0, sin(u * 15)) * (23.55 < t)
-    fn, h, H = act(m, t, cen, V(.35, 0, -.2), .1 * sin(u * 2), "determined" if t < 23.5 else "yuck", [(-.42, 1.5, .35) if t < 23.5 else (-.08, 2.5, .72), (.82, 2.45, .75)], bank=-.07 * sin(u * 4.4), lean=.05 + .16 * cough, nod=.12 * cough)
+    fn, h, H = act(m, t, cen, V(.35, 0, -.2), 0, "determined" if t < 23.5 else "yuck", [(-.42, 1.5, .35) if t < 23.5 else (-.08, 2.5, .72), (.82, 2.45, .75)], lean=.05 + .16 * cough, nod=.12 * cough)
     a = m.hands[1]; c = a + V(sin(sw) * .95, -cos(sw) * .95, .1)
     for d in (-1, 0, 1):
         tube(m, [a, c + V(.10 * d, .16, 0)], .012, 80, 2, 5)
@@ -417,7 +418,7 @@ knock(0, "kapi1", 33.95, 34.17); knock(1, "kapi2", 34.17, 34.4); knock(2, "kapi3
 def _(m, t):
     o = FACE + V(18, 0, 0)
     n = ease(35.3, 35.9, t)
-    act(m, t, widow, o + V(.55, .12, .95), -.45, "sad", [(-.12, 1.95, .55), (.14, 1.9, .55)], nod=.32 + .06 * sin(t * 5), bob=.02 * sin(t * 9))
+    act(m, t, widow, o + V(.55, .12, .95), -.45, "sad", [(-.12, 1.95, .55), (.14, 1.9, .55)], nod=.34, bob=.02 * sin(t * 9))
     act(m, t, snowh, o + V(-1.0, .1, 1.35), .95, "sad", [(-.30, 1.30, .50), (.30, 1.30, .50)], nod=.12 + .30 * n, lean=.08 * n)
     c = m.chest + rot(.95) @ V(0, -.78, .34)
     s2 = snow.spec
@@ -629,7 +630,7 @@ def flex(m, t, w, p, yaw, i, mood="smile"):
         h = [(-.42, 1.35, .25), (.55, 2.55 + .18 * k, .45)]
     else:
         h = [(-.36, 1.4, .40), (.36, 1.4, .40)]
-    act(m, t, w, p, yaw, mood, h, bob=.05 * k, bank=.04 * sin(t * 5 + i), nod=-.05)
+    act(m, t, w, p, yaw, mood, h, bob=.05 * k, bank=.04 * sin(i * 2.4), nod=-.05)
     if i % 3 == 1:
         mug(m, m.hands[1] + V(-.13, -.12, .05), eye3, 1.1)
 
@@ -651,7 +652,7 @@ def _(m, t):
 @shot("susuz", 59.55, [(59.5, (-.3, 2.3, 4.7), (-1.5, 2.6, 0), 46, 3), (61.8, (-.9, 2.5, 3.6), (-1.5, 2.7, 0), 46, -1)], "bira", (-1.5, 0, 0), 9, (1., .60, .25, .14), base=BREW, lamp=(-.2, 4.2, 2.2, .7))
 def _(m, t):
     w = sin((t - 59.6) * 5.2); k = ease(60.75, 61.0, t)
-    act(m, t, b2, BREW + V(-1.5, 0, 0), .15, "sick" if t < 61.2 else "sad", [(-.40, 1.3, .3), (lerp(.26 * w, .12, k), lerp(3.12, 2.35, k), lerp(.62, .60, k))], bob=-.05, lean=.08, nod=.08 * (1 - k) - .1 * k, turn=.08 * w)
+    act(m, t, b2, BREW + V(-1.5, 0, 0), .15, "sick" if t < 61.2 else "sad", [(-.40, 1.3, .3), (lerp(.26 * w, .12, k), lerp(3.12, 2.35, k), lerp(.62, .60, k))], bob=-.05, lean=.08, nod=.08 * (1 - k) - .1 * k)
     barrel(m, BREW + V(.35, 0, -.6)); barrel(m, BREW + V(-3.2, 0, -.8))
     act(m, t, b4, BREW + V(-4.0, 0, -1.3), .9, "sad", nod=.2)
     smoke(m, BREW + V(-2.3, .8, -1.6), t, 1.5, 2, 24, 2.8, .6, .4)
@@ -711,7 +712,7 @@ def council(m, t, moods, fold=0., lean_=0.):
     T = HALL + V(0, 0, 4.95)
     for i, (w, x) in enumerate(((off2, -1.75), (off1, 0), (off3, 1.75))):
         cross = [(.16, 1.72, .50), (-.16, 1.62, .54)]
-        act(m, t, w, T + V(x, 0, .05 * (i == 1)), pi + .10 * (1 - i), moods[i], cross if fold else [(-.45, 1.56, .75), (.45, 1.56, .75)], lean=.05 + .28 * lean_ * (1 - fold), nod=.06 + .30 * lean_ * (1 - fold), turn=(.14 * sin(t * 7 + i) if fold else 0))
+        act(m, t, w, T + V(x, 0, .05 * (i == 1)), pi + .10 * (1 - i), moods[i], cross if fold else [(-.45, 1.56, .75), (.45, 1.56, .75)], lean=.05 + .28 * lean_ * (1 - fold), nod=.06 + .30 * lean_ * (1 - fold), turn=(.14 * sin(t * 7 + i) * (1 - ease(72.2, 72.6, t)) if fold else 0))
 
 
 def rolled_map(m, u, c):
@@ -784,7 +785,7 @@ def _(m, t):
     pump(m, PUMP, PYAW, None)
     ghost(m, V(1.2 + .3 * sin(t * 1.3), 5.0 + .15 * sin(t * 2.6), -4.6), 1.45, t, "happy" if t < 76.75 else "angry" if t < 76.7 else "happy")
     for i, (w, x, z, y) in enumerate(((baker, -1.6, .2, .55), (gent, -.55, -1.1, .3), (flat, .75, .1, -.1))):
-        act(m, t, w, V(x, 0, z), y, "yuck", [None, NOSE], turn=.10 * sin(t * 3 + i), bank=.04 * sin(t * 4 + i), nod=.03)
+        act(m, t, w, V(x, 0, z), y, "yuck", [None, NOSE], turn=glance(t, .14, 1.1, i), bank=.04 * sin(i * 2.4), nod=.03)
     miasma(m, V(0, .8, -1), (10, 1.6, 9), t, 46, .40, r=1.2)
 
 
@@ -800,7 +801,7 @@ def _(m, t):
 @shot("sen", 80.12, [(79.94, (-.3, 2.5, 4.2), (0, 2.75, 0), 47, 0), (81.6, (-.1, 2.55, 3.5), (0, 2.85, 0), 47, 0)], "gun", (0, 0, 0), 10, (.9, .84, .7, .10))
 def _(m, t):
     k = ease(80.85, 81.05, t)
-    act(m, t, snow, V(0, 0, 0), .02, "talk" if t < 80.85 else "smug", [(-.36, 1.45, .42), (.36, 1.5, .42)] if t < 80.2 else [(-lerp(.42, .80, k), lerp(1.5, 1.95, k), .55), (lerp(.42, .80, k), lerp(1.5, 1.95, k), .55)], nod=.04 * sin(t * 8), bank=.04)
+    act(m, t, snow, V(0, 0, 0), .02, "talk" if t < 80.85 else "smug", [(-.36, 1.45, .42), (.36, 1.5, .42)] if t < 80.2 else [(-lerp(.42, .80, k), lerp(1.5, 1.95, k), .55), (lerp(.42, .80, k), lerp(1.5, 1.95, k), .55)], nod=glance(t, .05, .5), bank=.04)
     for i, (w, x, z) in enumerate(((fat, -2.3, -4.2), (baker, 2.3, -3.6), (thin, 1.0, -6.2), (flat, -1.0, -6.6))):
         act(m, t, w, V(x, 0, z), .1 * i, "surprised", [None, (.27, 2.98, .62)], nod=-.5, lean=-.12, gaze=(0, 1))
 
@@ -811,7 +812,7 @@ def _(m, t):
     for i, (w, x, z) in enumerate(row):
         k = ease(81.4 + .07 * i, 81.8 + .07 * i, t)
         h = ([None, (.28, 2.98, .62)] if i % 2 else [(-.95, 3.05 + .08 * sin(t * 5 + i), .55), None]) if i % 3 != 1 else [(-.35, 1.5, .4), (.30, 3.02, .60)]
-        act(m, t, w, V(x, 0, z), .06 * sin(i * 3), ("surprised", "yuck", "shock")[i % 3] if i % 3 != 1 else "surprised", h, nod=-.62 * k, lean=-.16 * k, turn=.12 * sin(t * 1.6 + i * .3), gaze=(0, 1))
+        act(m, t, w, V(x, 0, z), .06 * sin(i * 3), ("surprised", "yuck", "shock")[i % 3] if i % 3 != 1 else "surprised", h, nod=-.62 * k, lean=-.16 * k, turn=glance(t, .16, 1.4, i), gaze=(0, 1))
 
 
 @shot("yer", 83.8, [(83.74, (.9, 2.9, 11.5), (.4, 2.4, -1), 50, 0), (84.45, (.3, 1.6, 12), (.0, 1.2, -1), 50, 0), (85.5, (-1.7, -3.3, 13.4), (-1.55, -3.3, 0), 50, 0), (86.3, (-.9, -4.2, 12.6), (-.95, -4.2, 0), 50, 0), (87.45, (.1, -4.7, 11.4), (-.35, -4.7, 0), 48, 2)], "kesit", (-1, -3, 0), 13, base=CUT, sd=.2)

@@ -1,6 +1,5 @@
 """A little snow on top."""
 
-from math import sin
 import numpy as np
 from engine.scene import Scene
 from engine.camera import Shot
@@ -70,7 +69,7 @@ def make(hero):
             stride=0.81,
             cadence=2.2,
             turn=turn(t, 1.4, 2.77, -0.17, -0.55),
-            nod=0.05 * sin(6 * t) - 0.34 * look + 0.39 * hit,
+            nod=-0.34 * look + 0.39 * hit,
             wave=gesture(t, 4.78, 6.45),
             expression=face,
         )

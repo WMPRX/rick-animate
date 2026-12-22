@@ -89,6 +89,7 @@ class Mesh:
         self.count = 0
         self.soles = []
         self.contacts = []
+        self.heads = []
         self.materials = []
 
     def add(self, p, k, c=0, n=None, uv=None, closed=True):

@@ -57,7 +57,7 @@ scene = Scene(length=4.5, fps=30, shots=[shot], world=world, animate=animate,
 
 ## Camera and lights
 
-`Shot(name, start, keys, light="noon", shadow=((0,0,0),24), sd=.145, fast=(), rush=(), rim=1, caption=.696)` starts at the nearest frame. The first shot starts at zero. Each ends at the next cut or scene end. Use unique names and at least two increasing keys `(time, eye, aim, vertical_fov[, bank])`. Avoid looking exactly straight up or down. A static shot repeats the same view at two times. The focus distance follows the aim point.
+`Shot(name, start, keys, light="noon", shadow=((0,0,0),24), sd=.145, fast=(), rush=(), rim=1, caption=.696, rocking=False)` starts at the nearest frame. The first shot starts at zero. Each ends at the next cut or scene end. Use unique names and at least two increasing keys `(time, eye, aim, vertical_fov[, bank])`. Avoid looking exactly straight up or down. A static shot repeats the same view at two times. The focus distance follows the aim point.
 
 The spline smooths position, direction, focus, lens and bank with a Gaussian of width `sd` seconds. Put extra keys beyond cuts to keep moving through them. `fast=((1,2),)` increases shutter samples over a fast move. `rush=((1.3,1.6),)` uses the highest count. `shadow=(center, half_extent)` sizes the static sun projection. A second map follows the focus. `light` selects `dawn`, `noon`, `dusk`, `night`, `alpine`, `morning`, `sunset`, `moonlit` or `parlor`. The sky and rim follow the lighting. `rim=0` disables the character edge light.
 
@@ -99,7 +99,7 @@ def animate(m, t):
 
 - Custom styles are `plain`, `curl`, `knit` and `swept`. Each uses the applicable colors for its trim, cap or hair. The original winter costumes have their own painted details. `ratio` controls bare skull width/height. `band` sets its independent check limits. Expressions include `neutral`, `smile`, `surprised`, `squint`, `determined`, `blink` and `sad`. Pass `expression="blink"` on a pose to override the default. The older costumes have a smaller set of custom expressions.
 - `pose(m,t,spec,o,yaw=0,turn=0,nod=0,lean=0,bank=0,feet=None,bob=0,hands=None,id=None,expression=None)` returns the head center and orientation. `o` is on the ground. `hands` holds two optional world positions in side order −1 then +1. `feet` takes two `(heel, plant_id[, rotation])` tuples. Use `None` for a swinging foot's plant ID.
-- `walk` takes a fixed origin and yaw, stride in world units and cadence in steps/second. It supplies hands, feet, bob, lean and bank. `steps(phase,at,heading=None,contact=1)` evaluates a custom route with `at(step_number,side)` and optional yaw per step. Allow adjacent steps outside the shot. `turn` eases between angles and `gesture` returns a 0–1–0 envelope.
+- `walk` takes a fixed origin and yaw, stride in world units and cadence in steps/second. It supplies hands, feet, bob, lean and bank. `steps(phase,at,heading=None,contact=1)` evaluates a custom route with `at(step_number,side)` and optional yaw per step. Allow adjacent steps outside the shot. `turn` eases between angles, `glance(t, amount, hold=1.2, seed=0)` looks somewhere, rests and looks elsewhere, and `gesture` returns a 0–1–0 envelope.
 - For a custom winter pose, import these helpers from `engine.characters`. For example, `outfit(m,hip,B,head,H,skier,"surprised")` draws torso and head, `mitten(m,hand,elbow,1,B)` adds a glove and `fringe(m,ribbon,B,hip,12,0)` adds tassels to a local N×2×3 strip. `B` and `H` are rotation matrices. `head_form()` returns the cached sculpt, UVs and cheek falloff. Treat cached arrays as read-only.
 - Append `(heel,toe)` to `m.soles` for contact shadows on custom rigs. Append `("actor",side,plant_id,heel,toe)` to `m.contacts` only during a plant. Positions must come from the posed rig in world space. Keep the ID unchanged until lift-off.
 
@@ -173,6 +173,7 @@ buffers = m.pack()                     # vertices and indices, or None
 | Rim | Every sixth frame, a geometry pass labels the shaded edge and adjacent cheek. Compare linear BT.709 luminance of the graded frame or supplied video with the 17 nearest interior samples within 15% face width. Median paired gain must be at least 20%. The caption band is excluded. No pairs fails the check. |
 | Feet | The fixed first plant and current float32 heel and toe are projected through the same moving camera at 1080×1920. Maximum visible drift must stay below 2 px. The cast needs a visible held plant. Swap variants also compare corresponding contacts across renders. |
 | Camera | Each shot reports speed, acceleration, jerk and full-basis rotation including bank. Excess above the larger immediate neighbor must stay below 5% of peak jerk and 0.1° of rotation. Cuts are excluded. |
+| Sway | Each head is followed through its shot. Slow motion that reverses at least twice and rests for less than a tenth of the time fails. Walkers are skipped. `Shot(rocking=True)` accepts deliberate swimming, shovelling or pulling. |
 
 ## Direct Python use
 

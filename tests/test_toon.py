@@ -7,6 +7,7 @@ from unittest.mock import patch
 import numpy as np
 
 from engine import transitions
+from engine.checks.sway import follow, swaying
 from engine.camera import Shot, dive, emerge, metrics, project
 from engine.core import Mesh, V
 from engine.scene import Scene
@@ -123,6 +124,52 @@ class Toon(unittest.TestCase):
         m = Mesh()
         _material(m, replace(hero, gaze=(1, 0)), "panic")
         self.assertEqual(_palette(m, (hero,))[0, 0, 2], 1)
+
+
+class Stillness(unittest.TestCase):
+    """A standing person's head must not drift by itself. That was the look of every early film."""
+
+    def heads(self, draw, seconds=4):
+        tracks = {}
+        for f in range(seconds * 30):
+            m = Mesh()
+            m.eye = V(0, 2, 6)
+            draw(m, f / 30)
+            follow(tracks, f, m.heads)
+        return next(iter(tracks.values()))
+
+    def test_standing_heads_hold_still(self):
+        from engine.animation import motion
+        from engine.characters.presets import dew, pip
+        from engine.toon import act
+
+        people = [lambda m, t, w=who("Jo", style, *["#808080"] * 5, hat="top"): act(m, t, w, V(0, 0, 0), .3) for style in ("coat", "gown", "apron")]
+        people += [lambda m, t, s=s: motion.stand(m, t, s, V(0, 0, 0), .3) for s in (dew, pip)]
+        for draw in people:
+            track = self.heads(draw)
+            self.assertEqual(np.ptp([r[1] for r in track], axis=0).max(), 0)
+            self.assertEqual(np.ptp([r[2] for r in track], axis=0).max(), 0)
+
+    def test_check_tells_sway_from_acting(self):
+        from engine.animation import glance
+        from engine.toon import act, stride
+
+        jo = who("Jo", "coat", *["#808080"] * 5)
+        put = lambda **k: self.heads(lambda m, t: act(m, t, jo, V(0, 0, 0), **{n: f(t) for n, f in k.items()}))
+        self.assertTrue(swaying(put(bank=lambda t: .025 * np.sin(1.9 * t)), 30))
+        self.assertTrue(swaying(put(turn=lambda t: .12 * np.sin(2.5 * t)), 30))
+        self.assertFalse(swaying(put(turn=lambda t: glance(t, .3, 1.)), 30))
+        self.assertFalse(swaying(put(nod=lambda t: .1 * np.sin(9.5 * t)), 30))
+        self.assertFalse(swaying(self.heads(lambda m, t: stride(m, t, jo, V(0, 0, 0))), 30))
+
+    def test_glance_rests(self):
+        from engine.animation import glance
+
+        x = np.array([glance(f / 30, .3, 1., 2) for f in range(300)])
+        self.assertLessEqual(abs(x).max(), .3)
+        self.assertGreater(np.ptp(x), .1)
+        self.assertGreater((np.abs(np.diff(x)) < 1e-12).mean(), .7)
+        self.assertLess(np.abs(np.diff(x)).max(), .2)
 
 
 class Sound(unittest.TestCase):

@@ -33,6 +33,7 @@ New Shorts use the toon look measured from five reference films and proven in **
 
 Use these movement rules for every new animated Short unless the user asks otherwise. This applies to how the cast moves throughout the film. The cover workflow is separate. Read `ROOT/docs/motion.md` and use `from engine.animation import motion`. See `examples/motion/scene.py` for seven timed shots. The library is independent of that story and works beside `engine.toon`, whose `act` and `stride` cover standing, gestures and walking.
 
+- **Heads hold still.** Never drive `turn`, `nod`, `bank`, `yaw` or `lean` with an endless slow `sin(t)`. It reads as a head that keeps wobbling. A head moves for a reason, takes about 0.2 s and then rests. Use `glance(t, amount, hold, seed)` from `engine.animation` for people who wait, with another seed for each. The rigs breathe with the chest only.
 - Before coding each beat, write who moves, their intention, start pose, weight transfer, action or impact, reaction and settling pose. Time the decisive contact to the corresponding spoken word. Preserve the action clock and direction through camera cuts. Adapt the movement to the new story and actor size.
 - Use `stand` for breathing, leaning, glances, nods, crouches and hand targets. Use `walk` and `run` with a fixed origin, opposite arm swing, planted feet and a short flight phase for running. Vary `react` timing, expressions and gestures between bystanders.
 - Use `prone` or `crawl` for lowering the torso, spreading the arms, advancing with alternating limbs and reaching. Use `swim` for a fall into water and bobbing. Couple `pull` and `rope` through a shared hand target. Use `roll_sideways` to rotate about the spine while travelling perpendicular to it. Select only actions motivated by the scene. For other actions, animate the same rig with matching contact, inertia and follow-through.
@@ -115,7 +116,9 @@ A fix is only done when a number says so. `PY -m engine check stories/<name>` me
 - **head**: head WIDTH against head HEIGHT (not two widths: two widths can both grow and the test still passes),
 - **rim**: the rim edge at least 20 % brighter than the cheek next to it,
 - **feet**: a planted foot stays on its spot (slip under 2 px), even while the camera moves,
-- **camera**: no jerk spikes or sudden rotation steps.
+- **camera**: no jerk spikes or sudden rotation steps,
+- **sway**: no standing head drifts back and forth without rest. Mark a shot that really swims, shovels or pulls with `Shot(rocking=True)`.
+  Do not use that flag to silence a head that sways for no reason.
 When the user says something looks wrong and no check covers it, first add a way to measure it (a number, a target, what could fool
 the test), then fix, then measure again. Keep the old render; show before and after on the same frames.
 

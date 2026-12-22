@@ -5,7 +5,7 @@ from engine.scene import Scene
 from engine.camera import Shot
 from engine.core import V,up,rot,tilt,roll,eye3,ease,lerp,sat,unit,align
 from engine.characters import CharacterSpec as C
-from engine.animation import motion
+from engine.animation import motion, glance
 from functools import partial
 from engine.environments import pine,bank,house,lantern
 P=Path(__file__).parent
@@ -85,7 +85,7 @@ def plunge(m,t):
 shots=[]
 def shot(name,start,end,first,last,*extra,light='dawn',sd=.16):
     if name in "gol kiyi halat kollar cek agirlik dagil alan".split():sd=.177
-    shots.append(Shot(name,start,[(start,*first),*extra,(end,*last)],light=light,sd=sd,rim=1.09))
+    shots.append(Shot(name,start,[(start,*first),*extra,(end,*last)],light=light,sd=sd,rim=1.09,rocking=name in "su usuyor yarilma mesafe kenar el uzat cek".split()))
 shot('adim',31,32.88,((1.55,1.54,-6.3),(0,1.65,-12.1),52,3),((-.4,.5,-2.9),(0,.64,-7.33),52,-3))
 shot('catlak',32.88,35.6,((-1.19,.68,-4.42),(-.42,.4,-7.07),50,-3),((.04,2.88,2.47),(0,.14,0),65,4))
 shot('yarilma',35.6,38.56,((.06,6.9,4.48),(0,1.13,0),53,5),((1.15,1.84,5.05),(0,.05,0),57,-2),(36.59,(1.87,4.87,5.1),(0,1.42,0),54,0))

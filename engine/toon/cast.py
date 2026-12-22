@@ -126,7 +126,9 @@ def dress_head(m, t, w, h, H, slot):
 
 def act(m, t, w, p, yaw=0., mood=None, hands=None, turn=0., nod=0., lean=0., bank=0., bob=0., feet=None,
         gaze=None, scale=1., id=None, idle=1., sit=False, twist=0., legs=True):
-    """Draw one person. Hands are local (x, y, z) or None. Returns a local-to-world function, head and head basis."""
+    """Draw one person. Hands are local (x, y, z) or None. Returns a local-to-world function, head and head basis.
+
+    The head holds still unless turn, nod, bank, lean or bob move it. idle only sets the breathing of chest and free hands."""
     spec = w.spec if gaze is None else replace(w.spec, gaze=tuple(gaze))
     s = scale * w.size
     p = np.asarray(p, float)
@@ -135,11 +137,11 @@ def act(m, t, w, p, yaw=0., mood=None, hands=None, turn=0., nod=0., lean=0., ban
     A = rot(yaw)
     ph = (sum(map(ord, spec.name)) % 13) * 1.7
     br = sin(t * 2.3 + ph) * idle
-    Bd = A @ rot(twist) @ roll(bank + .012 * sin(t * 1.5 + ph) * idle) @ tilt(lean)
+    Bd = A @ rot(twist) @ roll(bank) @ tilt(lean)
     L, wd = w.L - (.55 if sit else 0), w.w
-    hip = p + A @ V(.018 * sin(t * 1.5 + ph) * idle, L + .012 * br + bob, 0)
-    head = hip + Bd @ V(0, 1.50 + .010 * br, .075)
-    H = A @ rot(turn + twist) @ roll(bank * 1.1 + .025 * sin(t * 1.9 + ph) * idle) @ tilt(nod)
+    hip = p + A @ V(0, L + bob, 0)
+    head = hip + Bd @ V(0, 1.50, .075)
+    H = A @ rot(turn + twist) @ roll(bank * 1.1) @ tilt(nod)
     style = spec.style
     b = lambda x, y, z: hip + Bd @ V(x, y, z)
     # torso with a coat skirt or a full gown
@@ -161,8 +163,10 @@ def act(m, t, w, p, yaw=0., mood=None, hands=None, turn=0., nod=0., lean=0., ban
         r = wd * np.array([.02, fl * .96, fl, 1.03, 1.0, .985, .93, .86, .60, .01])
         y = [y0, y0 + .004, y0 + .05, .12, .34, .56, .88, 1.01, 1.095, 1.13]
         q = lathe(r, y, 41); q[:, :, 2] *= .86
+        q[:, :, [0, 2]] *= 1 + .014 * br * np.clip(1 - np.abs(q[:, :, 1:2] - .5) / .55, 0, 1)   # the chest breathes
         m.add(q @ Bd.T + hip, 5, slot, uv=q)
     _skull(m, head, H, st, spec, slot)
+    m.heads[-1][3] = feet is not None
     dress_head(m, t, w, head, H, slot)
     # legs and shoes
     if legs:

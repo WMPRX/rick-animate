@@ -7,7 +7,7 @@ from math import cos, pi, sin
 
 import numpy as np
 
-from . import walk as _walk
+from . import glance, walk as _walk
 from ..characters import _costume, _hair, _material, _skull, mitten, pose
 from ..core import V, ease, lerp, roll, rot, sat, tilt, unit, up
 
@@ -65,8 +65,7 @@ def react(m, t, spec, p, yaw=0, *, phase=0, angry=False, both=False, scale=1, de
     if both:
         hands = [p+V(j*.46, 2.55+y, .51) for j in (-1, 1)]
     return stand(m, t, spec, p, yaw, mood, hands, scale, detail=detail,
-                 turn=.109*sin(t*5+phase), nod=.10*sin(t*8+phase),
-                 lean=.14+.05*sin(t*5), **kw)
+                 turn=glance(t, .16, .9, phase), nod=glance(t, .07, .7, phase+3), lean=.14, **kw)
 
 
 def _body(m, t, spec, hip, A, h, H, mood, detail):
@@ -99,7 +98,7 @@ def prone(m, t, spec, p, yaw=0, sc=1, mood="determined", reach=0, wide=0,
     A = L @ tilt(1.53*progress) @ rot(rotate)
     hip = p + up*(1.11-.76*progress+.11*abs(sin(rotate)))
     h = hip + A@V(0,1.5,0) + up*(.19*progress)
-    H = L @ tilt(.20+.065*cos(5*t)) @ roll(rotate) @ rot(look)
+    H = L @ tilt(.20) @ roll(rotate) @ rot(look)
     _body(m, t, spec, hip, A, h, H, mood, detail)
     hands = []
     for i in (-1, 1):

@@ -3,6 +3,7 @@ from math import pi, sin
 
 import numpy as np
 
+from engine.animation import glance
 from engine.camera import Shot, dive, emerge
 from engine.core import V, ease, lerp, rot, sat, tilt
 from engine.scene import Scene
@@ -75,12 +76,12 @@ def street(m, t):
 
 def face(m, t):
     look(m, grade=(1.04, .97, .92, .3), lamp=(.6, 4.0, -3.4, 1.0))
-    act(m, t, baker, V(0, 0, -4.9), 0, "panic", [(-.74, 2.75, .35), (.74, 2.7, .35)], bob=.03 * sin(t * 14), turn=.08 * sin(t * 5))
+    act(m, t, baker, V(0, 0, -4.9), 0, "panic", [(-.74, 2.75, .35), (.74, 2.7, .35)], bob=.03 * sin(t * 14), turn=glance(t, .2, .45))
 
 
 def night(m, t):
     look(m, mist=(.24, .30, .62, .30), grade=(.88, .94, 1.12, .4), lamp=(*(SQUARE + V(-3.6, 4.7, -3)), 1.5))
-    act(m, t, rival, SQUARE, .10, "smug", [(-.22, 1.42, .42), (.62, 1.50, .55)], turn=.12 * sin(t * 1.4), gaze=(1, 0))
+    act(m, t, rival, SQUARE, .10, "smug", [(-.22, 1.42, .42), (.62, 1.50, .55)], turn=glance(t, .16, 1.1, 2), gaze=(1, 0))
     loaf(m, SQUARE + V(.70, 1.70, .62), 1., rot(.4))
     barrel(m, SQUARE + V(1.75, 0, .35))
 

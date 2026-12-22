@@ -48,3 +48,7 @@ def animate(m, t):
 - `hands, socket, B = performance.shovel(m, t, actor, p, period=2)` küreği de çizer. Hareket döngüsünün %42'sinde itiş biter, %70'inde kaldırma zirveye gelir. Bıçağa bağlı parçacıkları serbest bırakana kadar sokete ve B eksenlerine bağlayın.
 - `hands, center, B = performance.present(m, t, actor, p, span=.86, duration=.75)` nesnenin orta noktasını ve dönüş matrisini verir. Levha için `m.box(center, (.86,.52,.04), 31, R=B)` ekleyin. Farklı ölçeklerde levha boyutunu da aynı katsayıyla çarpın. Her karede nesneyi bu merkezden üretin.
 - `hands = performance.reveal(m, t, actor, p, delay=.2, side=-1)` göz kırpma, irkilme, el kaldırma ve durulmayı sıraya koyar. Bakış yönü için `side` değerini −1 ya da 1 seçin. Her tanığa ayrı gecikme verin. Sürekli kalabalık hareketi için `motion.react` kullanılabilir.
+
+## Kafa durur, sonra bakar
+
+`act`, `stand` ve `pose` kafayı kendiliğinden oynatmaz. Bekleyen birine hayat vermek için `turn=glance(t, .16, 1.2, seed)` kullanın: kafa kısa sürede döner, orada kalır, sonra başka yere bakar. Bitmeyen yavaş bir `sin(t)` izleyiciye sallanan kafa olarak görünür. `python -m engine check` bunu `sway` satırında yakalar.

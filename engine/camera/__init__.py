@@ -19,6 +19,7 @@ class Shot:
     rush: tuple = ()
     rim: float = 1.0
     caption: float = 0.696
+    rocking: bool = False  # swimming, shovelling or pulling: the sway check accepts it here
     spline: object = field(init=False, repr=False)
 
     def __post_init__(self):

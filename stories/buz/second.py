@@ -19,7 +19,7 @@ def ending(m,t):
     ambient(m,t)
     if t<74.56:
         u=ease(66.74,68.18,t)
-        stand(m,t,a,V(0,0,0),0,'sad' if t>72.64 else 'neutral',nod=.21+.14*sin(3*t),bob=-.64*(1-u),lean=.22*(1-u))
+        stand(m,t,a,V(0,0,0),0,'sad' if t>72.64 else 'neutral',nod=.24+glance(t,.09,1.1),bob=-.64*(1-u),lean=.22*(1-u))
         w=ease(68.04,69.11,t)
         m.uniforms['pressure']=(w,0,0)
         for i in (-1,1):
@@ -27,7 +27,7 @@ def ending(m,t):
         if t>72.35:hole(m,t,0,0,ease(72.51,73.84,t),.14*ease(73.42,74.54,t),3.)
     elif t<80.8:
         w=ease(75.21,77.9,t)
-        prone(m,t,a,V(0,0,0),progress=ease(74.6,75.79,t),wide=w*.89,look=.11*sin(3*t))
+        prone(m,t,a,V(0,0,0),progress=ease(74.6,75.79,t),wide=w*.89,look=glance(t,.13,1.))
         m.uniforms['pressure']=(w,1,0)
         for i in range(6):
             f=i/5
@@ -40,7 +40,7 @@ def ending(m,t):
         y=ease(88.2,89.97,t)
         p=V(-.59,0,-11.52)
         q=V(.56,0,-11.56)
-        h,H=stand(m,t,old,p,.56,'smile' if t>87.64 else 'sad',[p+V(-.44,.84,.17),lerp(p+V(.43,1.18,.35),q+V(-.28,1.62,.17),x)],turn=.15+.09*sin(t*2),nod=.13-.12*y,lean=.13,bob=-.42-.30*x)
+        h,H=stand(m,t,old,p,.56,'smile' if t>87.64 else 'sad',[p+V(-.44,.84,.17),lerp(p+V(.43,1.18,.35),q+V(-.28,1.62,.17),x)],turn=.15+glance(t,.09,1.1),nod=.13-.12*y,lean=.13,bob=-.42-.30*x)
         m.air.breath(h,H,t)
         h2,H2=stand(m,t,kid,q,-.52,'sad' if t<87.44 else 'smile',[q+V(-.55,1.4,.2),q+V(.45,1.37,.23)],.735,nod=-.15+.26*sin(pi*y),turn=-.18+.14*y)
         m.air.breath(h2,H2,t)

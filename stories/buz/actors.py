@@ -34,7 +34,7 @@ def intro(m,t):
         hole(m,t,0,0,ease(2.46,3.35,t),1.14*ease(4.52,5.32,t),t-5.19)
         if t<4.64:
             u=ease(2.6,3.23,t)
-            stand(m,t,kid,V(0,0,0),.08,'surprised' if t>2.58 else 'smile',[V(i*(.51+u*.28),1.54+.8*u+.16*sin(7*t+i),.22) for i in [-1,1]],.735,nod=.07+.32*u,turn=.33*sin(3*t))
+            stand(m,t,kid,V(0,0,0),.08,'surprised' if t>2.58 else 'smile',[V(i*(.51+u*.28),1.54+.8*u+.16*sin(7*t+i),.22) for i in [-1,1]],.735,nod=.07+.32*u,turn=glance(t,.33,.8))
         else:swim(m,t,kid,0,0,t-4.88,sc=.735)
     elif t<9.44 or 21.12<=t<24.16 or 25.28<=t<28.68:
         audience(m,t,t>=21)
@@ -52,7 +52,7 @@ def intro(m,t):
         u=ease(16.67,18.28,t)
         p=V(0,0,-10.67+max(0,t-18.27)*.69+.41*u)
         bag(m,V(1.16,0,-11.06))
-        hands,h,H=prone(m,t,old,p,progress=u,look=.19*sin(4*t))
+        hands,h,H=prone(m,t,old,p,progress=u,look=glance(t,.19,.9))
         thread(m,hands[1],t,-11.5)
         m.air.breath(h,H,t)
     else:
@@ -69,7 +69,7 @@ def rescue(m,t):
         z=-7.86+.336*(t-38.56)+.047*sin(t*5)
         u=ease(44.54,45.79,t)*(1-ease(46.2,47.78,t))
         p=V(0,0,z)
-        hands,h,H=prone(m,t,old,p,wide=u,look=.18*sin(2*t),mood='blink' if 40.39<t<40.53 else 'determined')
+        hands,h,H=prone(m,t,old,p,wide=u,look=glance(t,.18,1.1),mood='blink' if 40.39<t<40.53 else 'determined')
         thread(m,hands[1],t,-12.07)
         m.air.breath(h,H,t)
         if t>=46.24:

@@ -29,6 +29,15 @@ def turn(t, start, end, yaw0, yaw1):
     return lerp(yaw0, yaw1, ease(start, end, t))
 
 
+def glance(t, amount, hold=1.2, seed=0):
+    """Look somewhere, stay there, then look elsewhere. For turn or nod, instead of a sine that never rests.
+
+    Each move takes 0.2 s and is held for the rest of `hold` seconds. Give every person another seed."""
+    k, u = divmod(t + hold * ((seed * 0.618) % 1), hold)
+    spot = lambda j: 2 * ((sin(j * 12.9898 + seed * 78.233) * 43758.5453) % 1) - 1
+    return amount * lerp(spot(k - 1), spot(k), ease(0, min(0.2, hold / 2), u))
+
+
 def gesture(t, start, end):
     return sin(pi * ease(start, end, t))
 
