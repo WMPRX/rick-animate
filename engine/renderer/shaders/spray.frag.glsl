@@ -25,6 +25,12 @@ void main(){
     if(attrs.z>4.5)c=mix(vec3(.20,.17,.24),vec3(.62,.56,.60),sat(.45+st.y+.2*st.x));
     if(attrs.z>5.5)c=vec3(2.3,1.0,.22);
     if(attrs.z>6.5)c=vec3(.5,.86,1.12);
+    if(attrs.z>7.5){                                  // 8 sand grain, 9 sand dust, 10 confetti
+        c=mix(vec3(.62,.42,.20),vec3(1.12,.88,.52),sat(attrs.w));
+        if(attrs.z<8.5||attrs.z>9.5)a=attrs.y*(1.-smoothstep(.70,1.,r));
+        if(attrs.z>9.5)c=.5+.55*cos(6.283*(attrs.w+vec3(0.,.33,.67)));
+        c*=mix(1.,.55,storm);
+    }
     if(attrs.z<3.5||attrs.z>4.5&&attrs.z<5.5)c*=mix(vec3(1.),vec3(.49,.647,.99),storm);
     if(attrs.z>2.5&&attrs.z<3.5)c+=vec3(.246,.102,.018)*dawn*sat(.62+st.y-st.x);
     c+=flash*vec3(2.23,1.24,.39)*exp(-length(world-burst)*.21);

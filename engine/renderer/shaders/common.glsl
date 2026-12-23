@@ -5,7 +5,7 @@ uniform vec3 eye;
 uniform float lens,tm,sec,storm,dawn,flash,wide;
 uniform sampler2D signs,art;
 uniform vec4 mist,grade;
-uniform float inkLines;
+uniform float inkLines,fabric;
 vec3 gQ=vec3(0.);
 float gV=0.,gS=1.;
 uniform sampler2D field,letters;

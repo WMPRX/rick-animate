@@ -24,6 +24,9 @@ def tube(m, path, r, k, c=0, n=10, uvz=None):
     u = q.copy()
     if uvz is not None:
         u[:, :, 2] = uvz
+    if k == 7:                                             # cloth pattern runs along the sleeve and moves with it
+        u[:, :, 0] = np.linspace(0, 2 * pi, n) * .10
+        u[:, :, 1] = np.linspace(0, 1, len(q))[:, None] * np.linalg.norm(np.diff(path, axis=0), axis=1).sum()
     m.add(q, k, c, n=nn, uv=u)
 
 

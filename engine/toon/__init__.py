@@ -18,12 +18,13 @@ TONES = {name: i for i, name in enumerate(
 
 def shader(extra=""):
     """GLSL for Scene(shader=...). extra is pasted into paint(): set c for lit surfaces, or set col and return."""
-    return (Path(__file__).parent / "toon.glsl").read_text(encoding="utf-8").replace("//#extra", extra)
+    return (Path(__file__).parent / "toon.glsl").read_text(encoding="utf-8").replace("\n    //#extra\n", "\n" + extra + "\n")
 
 
-def look(m, mist=(0, 0, 0, 0), grade=(1, 1, 1, 0), lamp=(0, 0, 0, 0), ink=2.2):
-    """Per-shot finish. Call it first in animate(). mist and grade are RGB plus strength, lamp is a position plus strength."""
-    m.uniforms.update(mist=tuple(mist), grade=tuple(grade), lamp=tuple(lamp), inkLines=float(ink))
+def look(m, mist=(0, 0, 0, 0), grade=(1, 1, 1, 0), lamp=(0, 0, 0, 0), ink=2.2, fabric=0.):
+    """Per-shot finish. Call it first in animate(). mist and grade are RGB plus strength, lamp is a position plus strength.
+    fabric (0 to 1) adds woven cloth, brush marks and grain to every surface."""
+    m.uniforms.update(mist=tuple(mist), grade=tuple(grade), lamp=tuple(lamp), inkLines=float(ink), fabric=float(fabric))
 
 
 @contextmanager

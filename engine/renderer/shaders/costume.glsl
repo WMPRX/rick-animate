@@ -114,6 +114,7 @@ vec3 sohoFace(vec2 p,vec3 c){
     vec2 q=vec2(abs(p.x),p.y);
     vec2 e=q-vec2(.150,-.012);
     vec2 g=vec2(gz.x*side,gz.y);
+    if(mood==13)mood=side>0.?5:1;                 // wink: one closed lid, same smile
     bool big=mood==2||mood==8||mood==12;
     // brows
     float by=.128,sl=.0,cv=1.1;

@@ -352,6 +352,24 @@ void main(){
         gS=sh;
         paint(col,k,P,n,nl,a,grit);
     }
+    if(fabric>0.&&k>=4&&k<20&&v>=17.){                // woven cloth, brushed hair and paper grain on the cast
+        vec2 q=k==7?Q.xy:vec2(Q.x+.6*Q.z*sign(Q.x),Q.y);
+        float blot=texture(field,q*.21+.3).g-.5,fine=texture(field,q*.9).b-.5;
+        col*=1.+fabric*(.26*blot+.20*fine);
+        if(k==5||k==7||k==18){
+            vec2 u=q*vec2(172.,158.);
+            float keep=1.-smoothstep(.9,2.4,max(fwidth(u.x),fwidth(u.y)));
+            float twill=sin(u.x+u.y)*.65+.35*sin(u.x-u.y);
+            col*=1.+fabric*.17*keep*twill;
+            float worn=smoothstep(.10,.24,blot+.35*fine);
+            col+=fabric*.050*worn*(.4+col);
+        }
+    }
+    if(fabric>0.&&painted&&k!=95&&!(k==80&&(int(seedValue+.5)==21||int(seedValue+.5)==22))){
+        vec2 q=k==80?Q.xy+Q.zx*.7:abs(n.y)>.7?P.xz:abs(n.x)>abs(n.z)?P.zy:P.xy;
+        float blot=texture(field,q*.11).g-.5,fine=texture(field,q*.62).b-.5,brush=texture(field,q*vec2(.10,.75)+.4).b-.5;
+        col*=1.+fabric*(.30*blot+.26*fine+.20*brush);
+    }
     float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
     if(k==21)fog=.42+.36*smoothstep(90.,275.,dist);
     if(k>=20&&k!=20&&k!=24&&k!=43&&!painted){

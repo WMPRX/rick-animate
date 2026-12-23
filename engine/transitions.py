@@ -1,4 +1,4 @@
-"""Changes between shots. Times are scene seconds, durations are whole frames at 30 fps."""
+"""Changes between shots. Times are scene seconds, durations are frames of 1/30 s, whatever the film's own rate."""
 from dataclasses import dataclass
 
 import cv2 as cv
@@ -58,13 +58,17 @@ def rays(w, h, centre, paper, ink, seed=0):
     return cv.resize(im, (w, h), interpolation=cv.INTER_AREA)
 
 
+def _length(scene, tr):
+    return tr.frames * scene.fps // 30
+
+
 def boundary(scene, tr):
     """Frame number of the cut a dissolve belongs to."""
     cuts = [round(s.start * scene.fps) for s in scene.shots[1:]]
     if not cuts:
         raise ValueError("A dissolve needs a cut between two shots")
     cut = min(cuts, key=lambda c: abs(c - tr.at * scene.fps))
-    if abs(cut - tr.at * scene.fps) > 2:
+    if abs(cut - tr.at * scene.fps) > scene.fps / 15:
         raise ValueError(f"No cut within two frames of the dissolve at {tr.at:g} s")
     return cut
 
@@ -73,19 +77,21 @@ def apply(scene, f, frame, picture):
     """picture(shot) draws the same frame number through another shot."""
     h, w = frame.shape[:2]
     for tr in scene.transitions:
+        frames = _length(scene, tr)
         if tr.kind == "dissolve":
             cut = boundary(scene, tr)
-            first = cut - tr.frames // 2
-            if first <= f < first + tr.frames:
-                x = ease(0, 1, (f - first + 1) / (tr.frames + 1))
+            first = cut - frames // 2
+            if first <= f < first + frames:
+                x = ease(0, 1, (f - first + 1) / (frames + 1))
                 i = next(j for j, s in enumerate(scene.shots) if round(s.start * scene.fps) == cut)
                 other = picture(scene.shots[i if f < cut else i - 1])
                 x = x if f < cut else 1 - x
                 frame = cv.addWeighted(frame, 1 - x, other, x, 0)
             continue
         i = f - round(tr.at * scene.fps)
-        if not 0 <= i < tr.frames:
+        if not 0 <= i < frames:
             continue
+        i, whole = i * 30 // scene.fps, i * 30 / scene.fps   # colour swaps stay on 1/30 s
         paper, ink = _bgr(tr.paper), _bgr(tr.ink)
         if tr.kind == "burst":
             frame = rays(w, h, tr.centre, *((ink, paper) if i % 2 else (paper, ink)), seed=i // 2)
@@ -95,6 +101,6 @@ def apply(scene, f, frame, picture):
             on = np.clip((on - np.percentile(on, 58)) / 10 + .5, 0, 1)[..., None]
             frame = np.rint(ink + (paper - ink) * on).astype(np.uint8)
         else:
-            x = .92 * (1 - i / tr.frames) ** 1.5
+            x = .92 * (1 - whole / tr.frames) ** 1.5
             frame = np.rint(frame * (1 - x) + paper * x).astype(np.uint8)
     return frame

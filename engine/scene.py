@@ -31,8 +31,8 @@ class Scene:
             raise ValueError("caption_words must be 1, 2 or 3")
         if not 0.5 <= self.caption_size <= 1.5:
             raise ValueError("caption_size must be between 0.5 and 1.5")
-        if self.fps != 30 or self.audio_start < 0:
-            raise ValueError("Use 30 fps and a nonnegative audio_start")
+        if self.fps not in (30, 60) or self.audio_start < 0:
+            raise ValueError("Use 30 or 60 fps and a nonnegative audio_start")
         starts = [round(x.start * self.fps) for x in self.shots] + [round(self.length * self.fps)]
         if not self.shots or starts[0] != 0 or any(a >= b for a, b in zip(starts, starts[1:])):
             raise ValueError("Shots must start on frame zero and have increasing start frames below length")
