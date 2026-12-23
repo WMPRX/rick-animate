@@ -24,4 +24,4 @@ Sınır kapısı sabah altını ve çayır yeşili · mevsimler aynı kadrajda �
 9. Memurlar derin çukur kazarken adam üstlerinden geçer; renkli arabalar geri sarılır; ilk kareye dönüş
 
 ## Teknik
-9:16, 1080×1920, 60 fps, yaklaşık 70 saniye. Ses: Google Gemini TTS, `gemini-3.8-flash-tts`, Charon. Zamanlamanın tamamı `words.json` dosyasına bağlıdır; ses değişirse resim ve efektler kendiliğinden uyar. Tekerlek gıcırtısı her araba planında aynıdır.
+9:16, 1080×1920, 60 fps, yaklaşık 79 saniye. Ses: ElevenLabs `eleven_v4`, George. Zamanlamanın tamamı `words.json` dosyasına bağlıdır; ses değişirse resim ve efektler kendiliğinden uyar. Tekerlek gıcırtısı her araba planında aynıdır.
