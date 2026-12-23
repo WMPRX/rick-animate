@@ -58,8 +58,8 @@ def arm(m, u, z=-3.0):
 
 
 def days(m, v):
-    c = V(5.7, 3.85, -4.0)
-    counter(m, c, art, v, places=4, s=1.0)
+    c = V(5.78, 3.85, -3.95)
+    counter(m, c, art, v, places=4, s=.90)
     B(m, c + V(0, 1.02, 0), (1.55, .74, .16), 80, TONES["red"])
     card(m, c + V(0, 1.02, .09), 1.45, .64, art.uv, "gun")
 
@@ -199,10 +199,10 @@ T3e = find("tek") - .06
 T4 = find("ertesi")
 
 
-@shot("dedektor", T4 - .10, [(0, (5.6, 3.95, .2), (5.7, 3.95, -4), 44, 0), (.75, (5.4, 3.9, .7), (5.6, 3.8, -4), 45, 0), (1.55, (1.6, 2.7, 6.7), (3.35, 1.85, -.2), 50, -2), (3.0, (2.1, 2.5, 6.0), (3.4, 1.75, -.1), 49, 0)], light="noon", shadow=((3, 0, -1), 11), sd=.17, caption=.80)
+@shot("dedektor", T4 - .10, [(0, (5.8, 4.5, .9), (5.78, 4.15, -4), 58, 0), (.75, (5.6, 4.4, 1.2), (5.7, 4.05, -4), 58, 0), (1.55, (1.6, 2.7, 6.7), (3.35, 1.85, -.2), 50, -2), (3.0, (2.1, 2.5, 6.0), (3.4, 1.75, -.1), 49, 0)], light="noon", shadow=((3, 0, -1), 11), sd=.17, caption=.80)
 def dedektor(m, t, u):
     look(m, 0, **DAY)
-    a, b = .30, .72
+    a, b = .10, .42
     days(m, 1 + 6 * 0 + (0 if u < a else 6.999 * ease(a, b, u))); heap(m, .08); arm(m, 0)
     p = V(3.9, 0, .1)
     q, _ = barrow(m, p, pi / 2 - .15, "sky", .9, 0.)
@@ -270,12 +270,17 @@ def bombos(m, t, u):
 T5 = find("memurlar", 1)
 
 
+def reach(k, *target):
+    """Hands on their way from hanging (k=0) to a gesture (k=1), so no pose ever snaps."""
+    return [None if q is None else tuple(lerp(np.array([d * .56, 1.22, .10]), np.asarray(q, float), k)) for d, q in zip((-1, 1), target)]
+
+
 def crowd(m, t, o, h=1., moods=("squint",) * 3, look_=0.):
     """Three officers doubled up with laughter."""
     for i, (w, x, z, y) in enumerate(((genc, -1.15, -.25, .30), (sef, .05, -.05, 0), (topar, 1.22, -.2, -.3))):
         f = abs(sin(t * (8.2 + i * .7) + i)) * h
         hands = [[(-.30, 1.55, .40), (.95, 2.05 + .1 * f, .75)], [(-.24, 1.45, .46), (.24, 1.45, .46)], [(-.75, 1.75 + .15 * f, .5), (.25, 1.30, .60)]][i]
-        person(m, t, w, o + V(x, 0, z), y, moods[i], hands if h > .3 else None, lean=(-.10 + .16 * sin(t * 2.1 + i * 2)) * h, bob=.05 * f, nod=-.12 * h * (.5 + .5 * sin(t * 2.1 + i * 2)), head_bank=.10 * sin(t * 4.1 + i * 2.) * h, turn=look_)
+        person(m, t, w, o + V(x, 0, z), y, moods[i], reach(h, *hands), lean=(-.10 + .16 * sin(t * 2.1 + i * 2)) * h, bob=.05 * f, nod=-.12 * h * (.5 + .5 * sin(t * 2.1 + i * 2)), head_bank=.10 * sin(t * 4.1 + i * 2.) * h, turn=look_)
 
 
 @shot("gulme", T5 - .10, [(0, (-1.6, 2.6, 7.6), (.2, 2.15, 0), 49, -2), (2.8, (-.6, 2.5, 6.3), (.1, 2.2, 0), 48, 1)], light="noon", shadow=((0, 0, 0), 11), at=(3.4, 0, -1.6), caption=.82)
@@ -311,6 +316,7 @@ def papatya(m, t, u):
 def alay(m, t, u):
     look(m, 1, **DAY)
     p, q, r = pusher(m, t, x0=.2, t0=CUT["alay"], z=.4, tone="gold", extra=lambda m, t, q: daisy(m, q(0, 1.50, -.92), t, .95), turn=.12, gaze=(.3, .1))
+    m.uniforms['lamp'] = tuple(p + V(1.6, 3.4, 1.8)) + (1.0,)
     crowd(m, t, V(-.6, 0, -2.3), 1., look_=.35)
     arm(m, 1)
 
@@ -339,8 +345,8 @@ def year(name, s0, season, tone, a, b, size, chief):
         c = a + (b - a) * ease(0, .8, u / L)
         days(m, c if u < L * .8 else b); heap(m, size); arm(m, 1)
         tired = i / 3
-        person(m, t, chief, V(2.2, 0, -3.0), 0, ("squint", "smug", "neutral", "sad")[i], [(-.35, 1.6 - .1 * tired, .42), (.35, 1.6 - .1 * tired, .45)], turn=lerp(-.35, .2, ease(0, L, u)), gaze=(0, -.2), nod=.08 * tired, lean=.07 * tired)
-        person(m, t, genc if i < 2 else topar, V(4.0, 0, -3.3), -.1, ("squint", "blink", "blink", "sick")[i], None, head_bank=.12 * (i > 0), nod=.10 * (i > 0))
+        person(m, t, chief, V(2.75, 0, -3.0), 0, ("squint", "smug", "neutral", "sad")[i], [(-.35, 1.6 - .1 * tired, .42), (.35, 1.6 - .1 * tired, .45)], turn=lerp(-.35, .2, ease(0, L, u)), gaze=(0, -.2), nod=.08 * tired, lean=.07 * tired)
+        person(m, t, genc if i < 2 else topar, V(4.3, 0, -3.3), -.1, ("squint", "blink", "blink", "sick")[i], None, head_bank=.12 * (i > 0), nod=.10 * (i > 0))
         drift(m, t, season)
         if season == 3:
             for d, w in ((-1, 0), (1, 0)):
@@ -436,7 +442,7 @@ def yaklas(m, t, u):
     if u < walk:
         walker(m, t, sef3, G + V(-1.05 - L, 0, -.35), pi / 2, CUT["yaklas"], st, cad, "neutral", turn=-.15)
     else:
-        person(m, t, sef3, G + V(-1.05, 0, -.35), pi / 2, "talk" if k > .9 else "neutral", [None, (-.02, 2.75, .70)] if k > .3 else None, lean=.16 * k, turn=-.10, nod=.05, head_bank=0)
+        person(m, t, sef3, G + V(-1.05, 0, -.35), pi / 2, "talk" if k > .9 else "neutral", reach(k, None, (-.02, 2.75, .70)), lean=.16 * k, turn=-.10, nod=.05, head_bank=0)
     person(m, t, dede, G, lerp(.35, -.05, k), "smile", [(-.16, 1.30, .42), (.16, 1.30, .42)], turn=-.35 * when(m, u, 1.1, w=.4) + .1 * k, gaze=(-.6 * k, 0))
     motes(m, t, G + V(-1, 2.4, 2), (6, 4, 4), 50)
 
@@ -502,8 +508,8 @@ def goz(m, t, u):
     at, h, H = person(m, t, dede, G, .04, "wink" if w else "smile", [(-.16, 1.30, .42), (.16 + .1 * k, 1.30 + .85 * k, .42 + .1 * k)], turn=.06, lean=.08 * k, head_bank=-.12 * ease(WINK - .15, WINK + .1, t) * (1 - ease(WINK + .6, WINK + 1., t)), gaze=(0, 0))
     if w:
         a = (t - WINK) / .5
-        star(m, h + H @ V(.36, .10, .62), rot(.0), .34 * sin(pi * sat(a)), "glow", a * .8)
-        star(m, h + H @ V(.52, .26, .55), rot(.0), .17 * sin(pi * sat(a * 1.2 - .2)), "white", -a)
+        twinkle(m, h + H @ V(.25, .02, .68), rot(.0), .14 * sin(pi * sat(a)), a * .8)
+        twinkle(m, h + H @ V(.32, -.10, .66), rot(.0), .07 * sin(pi * sat(a * 1.2 - .2)), -a)
 
 
 T11 = next(w["s"] for w in WORDS if w["w"].strip('"“”') == "El")
@@ -536,7 +542,7 @@ def don(m, t, u):
     tf = min(t, FREEZE)
     look(m, 1, lamp=(9.5, 4.7, -3.7, .8 * (not f)), **(SUN if not f else dict(mist=(.45, .66, 1., .45), grade=(.62, .84, 1.28, .75))))
     heap(m, 1.)
-    at, h, H = person(m, tf, sef3, G + V(-1.05, 0, 0), .05, "neutral" if u < .35 else "shock", [(-.62, 1.2, .3), (.62, 1.2, .3)] if u > .4 else None, hat=False, lean=-.06 * ease(.35, .5, u), idle=0. if f else 1.)
+    at, h, H = person(m, tf, sef3, G + V(-1.05, 0, 0), .05, "neutral" if u < .35 else "shock", reach(ease(.35, .55, u), (-.66, 1.35, .3), (.66, 1.35, .3)), hat=False, lean=-.06 * ease(.35, .5, u), idle=0. if f else 1.)
     from engine.characters import _material
     a = max(0., t - (T12 + .25)); j = 1.9 * a - 4.2 * a * a if a < .42 else 0
     _, slot = _material(m, sef3.spec, "neutral")
@@ -548,7 +554,7 @@ def don(m, t, u):
             p = h + H @ V(.72 * sin(an), .10, .52 + .22 * cos(an))
             l = (.10 + .13 * g.random()) * ease(0, .25, t - FREEZE)
             shape(m, p, [.001, .02, .035, .01], [-l, -l * .5, .0, .02], 80, TONES["sky"], n=9)
-        g = np.random.default_rng(5).random((5, 60))
+        g = np.random.default_rng(5).random((5, 60)); g[0] = np.where(abs(g[0] - .5) < .24, g[0] + np.sign(g[0] - .5) * .24, g[0])    # frost stays off his face
         m.air.emit(h + np.stack(((g[0] - .5) * 3.4, (g[1] - .5) * 3.2 - .25 * (t - FREEZE), .3 + g[2] * .9), 1), .012 + .02 * g[3], .9, 0, g[4])
 
 
@@ -578,7 +584,7 @@ def dok(m, t, u):
         mound(m, w + A[:, 2] * .9 - V(0, .05, 0), 1.25, .75 * ease(.1, .9, a), seed=2., k=SAND)
 
 
-@shot("sat", find("arabayı") - .22, [(0, (-.6, 2.7, 6.6), (1.25, 2.7, -1.2), 52, 3), (.75, (-.4, 3.0, 6.9), (1.2, 2.8, -1.4), 52, 1), (2.1, (.2, 10.6, 9.4), (.9, 1.2, -10.5), 57, -2)], light="noon", shadow=(MARKET + V(0, 0, -8), 21), at=tuple(MARKET), sd=.2, caption=.84)
+@shot("sat", find("arabayı") - .22, [(0, (-.6, 2.7, 6.6), (1.25, 2.7, -1.2), 52, 3), (.42, (-.4, 3.0, 6.9), (1.2, 2.8, -1.4), 52, 1), (1.5, (.2, 10.6, 9.4), (.9, 1.2, -10.5), 57, -2)], light="noon", shadow=(MARKET + V(0, 0, -8), 21), at=tuple(MARKET), sd=.2, caption=.84)
 def sat_(m, t, u):
     look(m, 1, mist=(.70, .92, .92, .14), grade=(1.04, 1.02, .94, .25))
     o = MARKET
@@ -725,7 +731,7 @@ def son(m, t, u):
     p, q, (at, h, H, _) = pusher(m, t, x0=.6, t0=T18, tone="red", mood="wink" if wink else "smile", turn=-.75 * 0 + -.55 * when(m, u, .15, 1.75, .3), gaze=(0, 0))
     if wink:
         a = (t - w) / .5
-        star(m, h + H @ V(.38, .12, .62), rot(.75), .34 * sin(pi * sat(a)), "glow", a)
+        twinkle(m, h + H @ V(.30, .04, .66), rot(.75), .20 * sin(pi * sat(a)), a)
     person(m, t, sef, V(1.4, 0, -2.6), .3, "determined", [(-.35, 1.75, .42), (.35, 1.75, .45)], turn=.35, gaze=(.4, -.3))
     heap(m, .02); motes(m, t, p + V(3, 2, 1)); arm(m, 1)
     pour(m, q(.60, 1.14, -.75), t, 1.0, 26, .05, .8, 1.1, size=.016)

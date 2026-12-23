@@ -332,6 +332,12 @@ def star(m, c, B_, r, tone="glow", spin=0., points=4):
     m.add(np.stack((e, np.broadcast_to(c, e.shape))), 80, TONES[tone], n=np.broadcast_to(B_[:, 2], (2, len(a), 3)), closed=False)
 
 
+def twinkle(m, c, B_, r, spin=0.):
+    """Sparkle that reads on pale skin: a glowing star on a dark one."""
+    star(m, c, B_, r * 1.45, "orange", spin)
+    star(m, np.asarray(c, float) + B_[:, 2] * .015, B_, r, "glow", spin)
+
+
 def suitcase(m, p, R=eye3, open_=0.):
     p = np.asarray(p, float)
     q = lambda x, y, z: p + R @ V(x, y, z)
